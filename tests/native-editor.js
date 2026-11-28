@@ -73,6 +73,16 @@
   keys(':2');
   document.querySelector('.cm-vim-panel input').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true,cancelable:true}));
   keys('dd');assert(!text().includes('second'),'Native Vim go to line and delete work');
+  // 28 Nov: a search on the vi : line, also after '<,'>, finds text above the cursor (wraps round like real vim).
+  const enter=()=>document.querySelector('.cm-vim-panel input').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true,cancelable:true}));
+  const atLine=()=>document.querySelector('.cm-activeLine')?.textContent||'';
+  keys('G');keys(':/first/');enter();await wait(100);
+  assert(/first/.test(atLine()),'Native vi :/first/ from the last line finds line 1');
+  keys('GV:');await wait(100);
+  assert(document.querySelector('.cm-vim-panel input')?.value==="'<,'>","Native vi : after highlighting starts with '<,'>");
+  keys('/first/');enter();await wait(100);
+  assert(/first/.test(atLine())&&!/not found/i.test(document.querySelector('.cm-vim-panel')?.textContent||''),"Native vi :'<,'>/first/ finds line 1");
+  key('Escape');await wait(100);
   mode('standard');
   $('theme').click();await wait(100);
   assert(document.body.classList.contains('dark'),'Native dark appearance works');
