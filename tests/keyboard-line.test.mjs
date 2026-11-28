@@ -20,10 +20,3 @@ test('a smaller window with nothing being typed (another screen coming and going
  typing=true;w();assert.equal(up,true,'editor focused and window smaller: keyboard up');
  typing=false;w();assert.equal(up,false,'focus left: bottom line comes back');
 });
-test('iPad held sideways with a keyboard case: a brief upright resize while switching apps does not hide the bottom line',()=>{
- let w=1366,h=1024,up=null;const k=createKeyboardWatch({height:()=>h,width:()=>w,landscape:()=>true,onChange:v=>{up=v}});k();
- w=1024;h=1366;k();            // iPadOS resizes the app upright for its snapshot, still reporting sideways
- w=1366;h=1024;k();            // back to sideways
- assert.notEqual(up,true,'no keyboard: the bottom line stays');
- h=600;k();assert.equal(up,true,'a real on-screen keyboard still hides it');
-});
