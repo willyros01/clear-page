@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.9 (32) — fixes from the owner's iPad testing
+- iPad with a keyboard case: the bottom line (word count and syntax result) stays on screen. It used to stay hidden after switching apps while the iPad was held sideways. New permanent iPad/iPhone simulator check with a keyboard attached: sideways, after switching apps, after tapping My files, after turning upright.
+- vi: a search typed on the ":" line, also after '<,'> (e.g. :'<,'>/node/), now goes round to the top of the file like real vim and puts the cursor on the line found; "Pattern not found: node" only when the text really is not there. Checked on every platform.
+- iPad/iPhone test runs can be started as tests only (no TestFlight upload).
+
 ## 0.8.9 (31) — fixes from the owner's Fire HD 8 testing
 - Phone-sized screens: the bottom line keeps to one line (tap it to read a long message); "Opened … from GitHub" now names just the file (repository and branch are in the tab).
 - The bottom line steps aside while the on-screen keyboard is up on tablets such as the Fire HD 8 (the keyboard made the page wider than tall, which ATE mistook for turning the device). Checked on a Fire-sized Android emulator screen.

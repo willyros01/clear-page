@@ -4,7 +4,7 @@ Last updated: 12 November 2026 (UTC).
 
 Feature backlog: [ATE features to-do list](FEATURES-TODO.md), recorded 15 November 2026, with six planned features in the agreed priority order.
 
-## Next build batch (owner reports, 28 November 2026). Build only when the owner says so.
+## 0.8.9 (32) batch (owner reports, 28 November 2026). Owner approved building on 28 November 2026.
 
 1. iPad with a keyboard case: the bottom line (with the syntax result) stayed hidden with no on-screen keyboard. Cause: iPadOS briefly gives the app its upright size while switching apps, and ATE kept that taller height as "full". Fixed in code (the comparison restarts whenever the width changes) with a test of exactly that sequence; not yet built.
    Permanent iPad/iPhone simulator check added (keyboard case attached: sideways, after switching apps, after tapping My files, after turning upright). Runs before every build.
