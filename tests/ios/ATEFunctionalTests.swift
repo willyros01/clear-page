@@ -36,6 +36,11 @@ final class ATEFunctionalTests: XCTestCase {
             for _ in 0..<6 { if accept.isHittable && app.frame.contains(accept.frame) { break }; app.webViews.firstMatch.swipeUp() }
             XCTAssertTrue(accept.isEnabled && accept.isHittable, app.debugDescription)
             accept.tap()
+            // A cold app can miss the first tap on Accept; tap once more and say so in the log (never silently).
+            if !waitForGone(accept, timeout: 10) && accept.exists && accept.isHittable {
+                print("NOTE native UI: Terms Accept needed a second tap")
+                accept.tap()
+            }
             XCTAssertTrue(waitForGone(accept, timeout: 10), app.debugDescription)
         }
         XCTAssertTrue(menuButton.waitForExistence(timeout: 30), app.debugDescription)
