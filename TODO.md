@@ -7,6 +7,9 @@ Feature backlog: [ATE features to-do list](FEATURES-TODO.md), recorded 15 Novemb
 ## Next build batch (owner reports, 28 November 2026). Build only when the owner says so.
 
 1. iPad with a keyboard case: the bottom line (with the syntax result) stayed hidden with no on-screen keyboard. Cause: iPadOS briefly gives the app its upright size while switching apps, and ATE kept that taller height as "full". Fixed in code (the comparison restarts whenever the width changes) with a test of exactly that sequence; not yet built.
+   Permanent iPad/iPhone simulator check added (keyboard case attached: sideways, after switching apps, after tapping My files, after turning upright). Runs before every build.
+
+2. vi: a search typed on the ":" line after '<,'> (e.g. :'<,'>/node/) said "Pattern not found" although the text was in the file. Owner chose to make it work like real vim (not to drop '<,'>). Fixed: the search wraps round to the top like real vim, and the cursor lands on the line found. Checks added to the browser test (Chrome and Safari's engine) and the iPad/iPhone in-app check. Not yet built.
 
 ## 0.8.9 (31) batch — owner's testing of 0.8.9 (30) on the Fire 8 (27 November 2026). Owner approved building on 28 November 2026; all four items done in this build.
 

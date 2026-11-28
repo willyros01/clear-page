@@ -84,6 +84,16 @@ try{
    await page.keyboard.type('/third');await page.keyboard.press('Enter');await page.keyboard.type('nN');
    await page.keyboard.type(':2');await page.keyboard.press('Enter');await page.keyboard.type('dd');assert.ok(!(await text()).includes('second'));
    await page.keyboard.type('u');assert.match(await text(),/second/);
+   // 28 Nov: a search typed after '<,'> must find text above the highlighted lines too (real vim wraps round to the top).
+   await page.keyboard.type('ggjVj:');await page.waitForFunction(()=>document.querySelector('.cm-vim-panel input')?.value==="'<,'>");
+   await page.keyboard.type('/first/');await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>/first/.test(document.querySelector('.cm-activeLine')?.textContent||''));
+   assert.doesNotMatch(await page.locator('.cm-vim-panel').innerText().catch(()=>''),/not found/i);
+   await page.keyboard.type('G');await page.keyboard.type(':/first/');await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>/first/.test(document.querySelector('.cm-activeLine')?.textContent||''));
+   await page.keyboard.type(':/nothere/');await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>/Pattern not found: nothere/.test(document.querySelector('.cm-vim-panel')?.textContent||''));
+   await page.keyboard.press('Escape');
    await setMode('standard');await page.keyboard.press('ControlOrMeta+End');await page.keyboard.type(' // standard');assert.match(await text(),/\/\/ standard$/);
    await page.reload();await page.waitForSelector('.cm-content');assert.match(await text(),/\/\/ standard$/,'Draft recovery must keep edits');
    // Check the built worker under the same strict nonce policy as the editor.

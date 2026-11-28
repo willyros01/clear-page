@@ -169,6 +169,12 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   assert($('vimMode').textContent==='NORMAL'&&document.querySelector('.cm-vim-panel').getBoundingClientRect().height===0,'Vim mode shows in the bottom line, not its own strip');
   for(const char of 'ggdd')key(char);
   assert(text()==='const second = 2;','iPad Vim deletes the selected line');key('u');assert(text().startsWith('const first'),'iPad Vim undo works');
+  // 28 Nov: a search typed on the ":" line, also after '<,'>, finds text above the cursor (real vim wraps round).
+  const vimLine=()=>view.state.doc.lineAt(view.state.selection.main.head).number;
+  const exLine=async(typed,start='')=>{key(':');await until(()=>document.querySelector('.cm-vim-panel input'),'vi : line opens');const input=document.querySelector('.cm-vim-panel input');assert(input.value===start,'vi : line starts as '+JSON.stringify(start)+', got '+JSON.stringify(input.value));input.value+=typed;input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true,cancelable:true}));await wait(150)};
+  key('G');await exLine('/first/');assert(vimLine()===1,'iPad vi :/first/ from the last line finds line 1');
+  key('G');key('V');await exLine('/first/',"'<,'>");assert(vimLine()===1&&!/not found/i.test(document.querySelector('.cm-vim-panel')?.textContent||''),"iPad vi :'<,'>/first/ finds line 1");
+  key('Escape');await wait(100);
   $('editingMode').value='standard';$('editingMode').dispatchEvent(new Event('change'));
   $('theme').click();assert(document.body.classList.contains('dark'),'iPad dark theme works');
   await open('int main(void) { return 0 }','final.c');await check();
