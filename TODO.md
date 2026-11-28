@@ -4,6 +4,10 @@ Last updated: 12 November 2026 (UTC).
 
 Feature backlog: [ATE features to-do list](FEATURES-TODO.md), recorded 15 November 2026, with six planned features in the agreed priority order.
 
+## Next build batch (owner reports, 28 November 2026). Build only when the owner says so.
+
+1. iPad with a keyboard case: the bottom line (with the syntax result) stayed hidden with no on-screen keyboard. Cause: iPadOS briefly gives the app its upright size while switching apps, and ATE kept that taller height as "full". Fixed in code (the comparison restarts whenever the width changes) with a test of exactly that sequence; not yet built.
+
 ## 0.8.9 (31) batch — owner's testing of 0.8.9 (30) on the Fire 8 (27 November 2026). Owner approved building on 28 November 2026; all four items done in this build.
 
 1. Bottom line too tall on a phone-sized screen: "Opened from GitHub: owner/repo · branch · full path" wraps to three lines. Shorten to "Opened <file name> from GitHub" (repository and branch are already in the tab) and keep the bottom line to one line on narrow screens, long messages cut with "…" and shown in full on tap.

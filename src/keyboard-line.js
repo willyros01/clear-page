@@ -11,14 +11,18 @@ export function screenIsLandscape(win=globalThis){
 }
 // editing(): is a text field or the editor focused? The keyboard only comes up for one, so a smaller
 // window with nothing to type in (another app's screen coming and going) never hides the bottom line.
-export function createKeyboardWatch({height,landscape,onChange,log=null,editing=()=>true}){
-  let base=0,land=landscape(),up=false;
+// width(): the visible width. The keyboard only ever changes the height, so any change of width
+// (turning the device, a split screen, or iPadOS briefly resizing the app while switching apps)
+// starts the comparison afresh. Without this, an iPad that was briefly given its upright height
+// while held sideways kept that height as "full" and hid the bottom line with no keyboard at all.
+export function createKeyboardWatch({height,landscape,onChange,log=null,editing=()=>true,width=null}){
+  let base=0,land=landscape(),wide=width?Math.round(width()):0,up=false;
   return ()=>{
-    const now=landscape();
-    if(now!==land){land=now;base=0}
+    const now=landscape(),w=width?Math.round(width()):0;
+    if(now!==land||w!==wide){land=now;wide=w;base=0}
     const h=height();base=Math.max(base,h);
     const next=h<base*0.75&&!!editing();
-    log?.(`h=${Math.round(h)} base=${Math.round(base)} landscape=${land} keyboard=${next}`);
+    log?.(`w=${w} h=${Math.round(h)} base=${Math.round(base)} landscape=${land} keyboard=${next}`);
     if(next!==up){up=next;onChange(up)}
     return up;
   };
