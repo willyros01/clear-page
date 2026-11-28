@@ -1,0 +1,20 @@
+name: Simulator keyboard probe (no app is made)
+on:
+  push:
+    branches: [sim-probe]
+jobs:
+  probe:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - name: Where is the Simulator app, and how can a keyboard be connected?
+        run: |
+          X=$(ls -d /Applications/Xcode_27.0*.app 2>/dev/null | sort -V | tail -1); sudo xcode-select -s "$X/Contents/Developer"
+          echo "== Xcode: $X"; xcodebuild -version
+          echo "== Simulator.app anywhere (Spotlight)"; mdfind "kMDItemCFBundleIdentifier == 'com.apple.iphonesimulator'" || true
+          echo "== Simulator.app on disk"; sudo find / -maxdepth 7 -name 'Simulator.app' -type d 2>/dev/null | head -20
+          echo "== Developer/Applications"; ls "$X/Contents/Developer/Applications" || true
+          echo "== SimulatorKit"; ls -d "$X"/Contents/Developer/Library/PrivateFrameworks/SimulatorKit.framework /Library/Developer/PrivateFrameworks/CoreSimulator.framework 2>&1
+          echo "== simctl commands"; xcrun simctl help 2>&1 | sed -n '1,80p'
+          echo "== simctl io help"; xcrun simctl io help 2>&1 | head -40
+          echo "== Simulator downloads/components"; xcodebuild -showComponent iOS 2>&1 | head; ls /Library/Developer/CoreSimulator 2>&1
