@@ -535,6 +535,43 @@ final class ATEFunctionalTests: XCTestCase {
         assertCText()
         print("PASS native UI: rotation and background/resume preserve C tab")
     }
+    func bottomLineShows(_ moment: String, file: StaticString = #filePath, line: UInt = #line) {
+        // The bottom line holds the word count and the syntax result. With a keyboard case
+        // (no on-screen keyboard) it must stay on screen.
+        let counts = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "characters")).firstMatch
+        let shown = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == true AND hittable == true"), object: counts)
+        let ok = XCTWaiter.wait(for: [shown], timeout: 10) == .completed
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Keyboard case: " + moment
+        shot.lifetime = .keepAlways; add(shot)
+        if !ok { print("BOTTOM LINE HIDDEN: " + moment) }
+        XCTAssertTrue(ok, "Bottom line (word count and syntax) hidden " + moment + "\n" + app.debugDescription, file: file, line: line)
+        print("PASS native UI: keyboard case, bottom line shows " + moment)
+    }
+    func testKeyboardCaseKeepsBottomLine() {
+        // 28 Nov: iPad with a keyboard case, held sideways. After switching apps the bottom line stayed hidden.
+        // Runs in its own step with the simulator's hardware keyboard connected (no on-screen keyboard).
+        menu(); app.buttons["New"].tap()
+        rename("case.c")
+        rotateToLandscape(true)
+        editor().tap(); editor().typeText("int main(void) { return 0; }")
+        XCTAssertEqual(app.keyboards.count, 0, "The test needs a connected keyboard and no on-screen keyboard, but iOS showed its keyboard\n" + app.debugDescription)
+        bottomLineShows("while typing sideways")
+        XCUIDevice.shared.press(.home)
+        RunLoop.current.run(until: Date().addingTimeInterval(2))
+        app.activate()
+        rotateToLandscape(true)
+        editor().tap()
+        bottomLineShows("after switching apps and back")
+        let myFiles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "My files")).firstMatch
+        XCTAssertTrue(myFiles.waitForExistence(timeout: 10), app.debugDescription)
+        myFiles.tap()
+        bottomLineShows("after tapping My files")
+        myFiles.tap()
+        bottomLineShows("after tapping My files again")
+        rotateToLandscape(false)
+        bottomLineShows("after turning upright")
+    }
     func testFirstUseTermsAndPersistence() {
         XCTAssertTrue(app.buttons["Menu"].isHittable)
         app.terminate(); app.launch()

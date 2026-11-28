@@ -2,11 +2,20 @@ name: ATE iOS Tabs
 on:
   push:
     branches: [ios-tabs]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      tests_only:
+        description: "Run the simulator checks only (no TestFlight upload)"
+        type: boolean
+        default: true
+      expect_bug:
+        description: "Proof run on the OLD code: the keyboard-case check must find the bug"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
-  group: ate-ios-tabs
+  group: ate-ios-tabs-${{ github.ref }}
   cancel-in-progress: true
 env:
   ATE_BUILD_NUMBER: "31"
@@ -110,16 +119,35 @@ jobs:
           DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
           xcrun simctl terminate "$DEVICE" io.github.willyros01.clearpage || true
           xcrun simctl uninstall "$DEVICE" io.github.willyros01.clearpage
-          xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -resultBundlePath "$RUNNER_TEMP/ATEFunctional.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/ui-tests.log" | awk '/Test Case|PASS native|error:|failed|App animations|TEST SUCCEEDED/ { print; fflush() }' || { python3 -c 'import sys,re;print("\n".join([x.rstrip() for x in open(sys.argv[1]) if re.search("error:|XCTAssert|failed|Test Case|PASS native",x)][-35:]))' "$RUNNER_TEMP/ui-tests.log"; echo "=== Screen state at each failure ==="; grep -B 40 -A 150 'error: -\[' "$RUNNER_TEMP/ui-tests.log" | head -1200 || true; tail -70 "$RUNNER_TEMP/ui-tests.log"; exit 1; }
+          xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -skip-testing:ATEFunctionalTests/ATEFunctionalTests/testKeyboardCaseKeepsBottomLine -resultBundlePath "$RUNNER_TEMP/ATEFunctional.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/ui-tests.log" | awk '/Test Case|PASS native|error:|failed|App animations|TEST SUCCEEDED/ { print; fflush() }' || { python3 -c 'import sys,re;print("\n".join([x.rstrip() for x in open(sys.argv[1]) if re.search("error:|XCTAssert|failed|Test Case|PASS native",x)][-35:]))' "$RUNNER_TEMP/ui-tests.log"; echo "=== Screen state at each failure ==="; grep -B 40 -A 150 'error: -\[' "$RUNNER_TEMP/ui-tests.log" | head -1200 || true; tail -70 "$RUNNER_TEMP/ui-tests.log"; exit 1; }
       - name: Largest accessibility text toolbar, Save and project layout verification
         run: |
           set -o pipefail
           DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
           xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
           xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -only-testing:ATEFunctionalTests/ATEFunctionalTests/testToolbarAndSaveVisibility -only-testing:ATEFunctionalTests/ATEFunctionalTests/testProjectLayoutAccessibility -resultBundlePath "$RUNNER_TEMP/ATELargeText.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/large-text-tests.log" | awk '/Test Case|PASS native|error:|failed|App animations|TEST SUCCEEDED/ { print; fflush() }' || { tail -80 "$RUNNER_TEMP/large-text-tests.log"; exit 1; }
+      - name: Keyboard case attached (no on-screen keyboard) keeps the bottom line
+        run: |
+          set -o pipefail
+          DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
+          xcrun simctl ui "$DEVICE" content_size large
+          # Connect the simulator's hardware keyboard, like a keyboard case: iOS then shows no on-screen keyboard.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true
+          open -a Simulator --args -CurrentDeviceUDID "$DEVICE"
+          sleep 10
+          xcrun simctl terminate "$DEVICE" io.github.willyros01.clearpage || true
+          xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -only-testing:ATEFunctionalTests/ATEFunctionalTests/testKeyboardCaseKeepsBottomLine -resultBundlePath "$RUNNER_TEMP/ATEKeyboardCase.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/keyboard-case-tests.log" | awk '/Test Case|PASS native|BOTTOM LINE|error:|failed|TEST SUCCEEDED/ { print; fflush() }' && R=0 || R=1
+          if [ "${{ inputs.expect_bug }}" = "true" ]; then
+            if [ $R = 1 ] && grep -q "BOTTOM LINE HIDDEN" "$RUNNER_TEMP/keyboard-case-tests.log"; then
+              echo "## Proof run: the check found the bug in the OLD code (bottom line hidden), as it should" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            if [ "${{ matrix.device }}" = "iPhone" ]; then echo "## Proof run (iPhone): the old-code bug did not show on iPhone; the iPad job is the proof" >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+            echo "## Proof run: the check did NOT find the bug in the OLD code" >> "$GITHUB_STEP_SUMMARY"; tail -80 "$RUNNER_TEMP/keyboard-case-tests.log"; exit 1
+          fi
+          if [ $R = 1 ]; then grep -B 5 -A 60 'error: -\[' "$RUNNER_TEMP/keyboard-case-tests.log" | head -300 || true; tail -60 "$RUNNER_TEMP/keyboard-case-tests.log"; exit 1; fi
       - name: Results in plain words
         if: always()
-        run: bash build/ios-plain-results.sh "${{ matrix.device }}" "$RUNNER_TEMP/project-focus-tests.log" "$RUNNER_TEMP/ui-tests.log" "$RUNNER_TEMP/large-text-tests.log"
+        run: bash build/ios-plain-results.sh "${{ matrix.device }}" "$RUNNER_TEMP/project-focus-tests.log" "$RUNNER_TEMP/ui-tests.log" "$RUNNER_TEMP/large-text-tests.log" "$RUNNER_TEMP/keyboard-case-tests.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -134,8 +162,11 @@ jobs:
             ${{ runner.temp }}/ATEFunctional.xcresult
             ${{ runner.temp }}/ATELargeText.xcresult
             ${{ runner.temp }}/large-text-tests.log
+            ${{ runner.temp }}/keyboard-case-tests.log
+            ${{ runner.temp }}/ATEKeyboardCase.xcresult
   testflight:
     needs: [regression, simulator]
+    if: github.event_name == 'push' || !inputs.tests_only
     runs-on: xcode-27
     timeout-minutes: 60
     env:

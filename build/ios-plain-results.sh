@@ -11,10 +11,12 @@ plain(){ case "$1" in
  testModesAndProjects) echo "Basic / Advanced and Projects";;
  testTabsNativePickersAndRelaunch) echo "Tabs, the Files picker, and getting your files back after the app is closed";;
  testFirstUseTermsAndPersistence) echo "First-use Terms, Help, and keeping your text";;
+ testKeyboardCaseKeepsBottomLine) echo "Keyboard case attached: bottom line (word count and syntax) stays on screen sideways, after switching apps, after tapping My files";;
  *) echo "$1";; esac; }
 part(){ case "$1" in
  *project-focus*) echo "normal text size (Projects check)";;
  *large-text*) echo "largest text size";;
+ *keyboard-case*) echo "keyboard case attached";;
  *) echo "normal text size";; esac; }
 {
  echo "## $device simulator checks"
