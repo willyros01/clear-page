@@ -4,7 +4,7 @@ import {acceptTerms} from './legal-helper.mjs';
 import {createServer} from 'node:http';
 import {readFile,appendFile} from 'node:fs/promises';
 import {chromium, webkit} from 'playwright';
-import {FILE,TESTS,KNOWN} from '../vim-compare/cases.mjs';
+import {FILE,TESTS,KNOWN,HUMAN_PACE} from '../vim-compare/cases.mjs';
 
 const expected=JSON.parse(await readFile(new URL('../vim-compare/expected.json',import.meta.url),'utf8'));
 const server=createServer(async(req,res)=>{try{const p=req.url.split('?')[0];const data=await readFile(new URL('../../dist/'+(p==='/'?'index.html':p.slice(1)),import.meta.url));res.setHeader('Content-Type',p.endsWith('.js')?'application/javascript':p.endsWith('.wasm')?'application/wasm':p.endsWith('.css')?'text/css':'text/html');res.end(data)}catch{res.writeHead(404);res.end()}});
@@ -31,7 +31,7 @@ async function run(browser,[name,keys]){
    if(m[1]==='Wait')await page.waitForTimeout(800);
    else if(m[1]==='Esc')await page.keyboard.press('Escape');else if(m[1]==='CR')await page.keyboard.press('Enter');
    else if(m[1]==='BS')await page.keyboard.press('Backspace');else if(m[1])await page.keyboard.press(ctrl[m[1]]);else await page.keyboard.type(m[2]);
-   await page.waitForTimeout(25);
+   await page.waitForTimeout(HUMAN_PACE[name]||25);
   }
   await page.waitForTimeout(250);
   return await page.evaluate(()=>{const text=[...document.querySelectorAll('.cm-content .cm-line')].map(e=>e.textContent).join('\n');const sel=getSelection();let pos='?';

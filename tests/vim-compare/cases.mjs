@@ -71,3 +71,6 @@ export const KNOWN={
  '<C-r> twice':'same reason: x on an empty line is an undo step in vim',
  'u x empty then u':'same reason: x on an empty line is an undo step in vim',
 };
+// Commands typed at a normal person's pace (milliseconds between keys) instead of the fast default.
+// "/ wraps": in Safari's engine, keys typed 25 ms apart (faster than any person) beat the search; at 80 ms it is right (probe run 46237508674).
+export const HUMAN_PACE={'/ wraps':120};
