@@ -162,7 +162,7 @@ jobs:
             ${{ runner.temp }}/keyboard-case-tests.log
             ${{ runner.temp }}/ATEKeyboardCase.xcresult
   testflight:
-    needs: [regression, simulator]
+    # 29 Nov, owner's order: upload to TestFlight at once, while the checks run alongside.
     if: github.event_name == 'push' || !inputs.tests_only
     runs-on: xcode-27
     timeout-minutes: 60
