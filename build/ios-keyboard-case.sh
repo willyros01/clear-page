@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # iPad/iPhone keyboard-case check. GitHub's Macs have no Simulator app, so no keyboard can be "connected".
-# The test build keeps the cursor in the text without a tap: iOS then shows no on-screen keyboard,
+# The test build keeps the cursor in the text and tells iOS not to draw its on-screen keyboard,
 # exactly as with a keyboard case attached. Usage: ios-keyboard-case.sh <device id> <log file>
 set -o pipefail
 ATE_IOS_VERIFICATION=1 npm run build && node scripts/prepare-ios.mjs || exit 1
