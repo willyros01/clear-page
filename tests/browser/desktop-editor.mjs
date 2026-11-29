@@ -91,6 +91,12 @@ try{
    assert.doesNotMatch(await page.locator('.cm-vim-panel').innerText().catch(()=>''),/not found/i);
    await page.keyboard.type('G');await page.keyboard.type(':/first/');await page.keyboard.press('Enter');
    await page.waitForFunction(()=>/first/.test(document.querySelector('.cm-activeLine')?.textContent||''));
+   // 29 Nov: after :/first/ the n key must repeat THAT search (it repeated an older one).
+   await page.keyboard.type('gg');await page.keyboard.type('/third');await page.keyboard.press('Enter');
+   await page.keyboard.type('G');await page.keyboard.type(':/first/');await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>/first/.test(document.querySelector('.cm-activeLine')?.textContent||''));
+   await page.keyboard.type('n');await page.waitForTimeout(150);
+   assert.match(await page.evaluate(()=>document.querySelector('.cm-activeLine')?.textContent||''),/first/,'n after :/first/ must find "first" again, not an older search');
    await page.keyboard.type(':/nothere/');await page.keyboard.press('Enter');
    await page.waitForFunction(()=>/Pattern not found: nothere/.test(document.querySelector('.cm-vim-panel')?.textContent||''));
    await page.keyboard.press('Escape');

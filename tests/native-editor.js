@@ -82,6 +82,9 @@
   assert(document.querySelector('.cm-vim-panel input')?.value==="'<,'>","Native vi : after highlighting starts with '<,'>");
   keys('/first/');enter();await wait(100);
   assert(/first/.test(atLine())&&!/not found/i.test(document.querySelector('.cm-vim-panel')?.textContent||''),"Native vi :'<,'>/first/ finds line 1");
+  // 29 Nov: after :/first/ the n key must repeat THAT search, not an older one.
+  keys('gg/third');enter();await wait(100);keys('G:/first/');enter();await wait(100);keys('n');await wait(100);
+  assert(/first/.test(atLine()),'Native vi: n after :/first/ finds "first" again, not an older search');
   key('Escape');await wait(100);
   mode('standard');
   $('theme').click();await wait(100);

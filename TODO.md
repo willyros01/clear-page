@@ -4,6 +4,9 @@ Last updated: 12 November 2026 (UTC).
 
 Feature backlog: [ATE features to-do list](FEATURES-TODO.md), recorded 15 November 2026, with six planned features in the agreed priority order.
 
+## Next build batch (owner report, 29 November 2026). Build only when the owner says so.
+1. vi on iPad and iPhone (all platforms): after a search on the ":" line (:/inc), pressing n repeated an OLDER search instead ("No match found /j/"). Real vim makes :/inc the search that n and N repeat. Fixed in code; checks on every platform (browser Chrome and Safari engine, Mac/Windows/Linux app, iPad/iPhone/Android in-app) - each proven to fail without the fix and pass with it. Not yet built.
+
 ## 0.8.9 (32) batch (owner reports, 28 November 2026). Owner approved building on 28 November 2026.
 
 1. iPad with a keyboard case: the bottom line (with the syntax result) stayed hidden with no on-screen keyboard. Cause: iPadOS briefly gives the app its upright size while switching apps, and ATE kept that taller height as "full". Fixed in code (the comparison restarts whenever the width changes) with a test of exactly that sequence; not yet built.

@@ -187,6 +187,11 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   key('G');await exLine('/first/');assert(vimLine()===1,'iPad vi :/first/ from the last line finds line 1');
   key('G');key('V');await exLine('/first/',"'<,'>");assert(vimLine()===1&&!/not found/i.test(document.querySelector('.cm-vim-panel')?.textContent||''),"iPad vi :'<,'>/first/ finds line 1");
   key('Escape');await wait(100);
+  // 29 Nov (iPad and iPhone): after :/first/ the n key repeated an OLDER search. It must repeat :/first/.
+  key('g');key('g');key('/');await until(()=>document.querySelector('.cm-vim-panel input'),'vi / line opens');{const input=document.querySelector('.cm-vim-panel input');input.value='second';input.dispatchEvent(new KeyboardEvent('keyup',{key:'d',bubbles:true}));input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',keyCode:13,bubbles:true,cancelable:true}));await wait(150)}
+  key('G');await exLine('/first/');assert(vimLine()===1,'iPad vi :/first/ finds line 1 again');
+  key('n');await wait(150);assert(vimLine()===1,'iPad vi: n after :/first/ finds "first" again, not an older search');
+  key('Escape');await wait(100);
   $('editingMode').value='standard';$('editingMode').dispatchEvent(new Event('change'));
   $('theme').click();assert(document.body.classList.contains('dark'),'iPad dark theme works');
   await open('int main(void) { return 0 }','final.c');await check();

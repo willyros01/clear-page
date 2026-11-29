@@ -26,7 +26,12 @@ const after=`          if (forward) {
           }
           if (!nextPos) {
             throw new Error("Pattern not found: " + queryString);
-          }`;
+          }
+          /* ATE: like real vim, a search on the ":" line (:/inc) becomes the search that n and N repeat */
+          getSearchState(cm).setReversed(!forward);
+          vimGlobalState.searchHistoryController.pushInput(queryString);
+          vimGlobalState.searchHistoryController.reset();
+          updateSearchQuery(cm, queryString, true, true);`;
 // Real vim: a line range with no command (e.g. :3,7 or :'<,'>/node/) puts the cursor on the LAST line given.
 const moveBefore=`        motionArgs: { forward: false, explicitRepeat: true, linewise: true },
         repeatOverride: params.line+1`;
