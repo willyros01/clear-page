@@ -41,7 +41,7 @@ jobs:
           name: ios-tabs-browser-evidence-attempt-${{ github.run_attempt }}
           path: editor-evidence/*
   simulator:
-    needs: regression
+    # Runs at the same time as the regression checks; TestFlight still needs both to pass.
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
