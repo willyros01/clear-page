@@ -3,10 +3,10 @@
   "workflow": "ATE Apple and Desktop",
   "branch": "desktop",
   "version": "0.8.9",
-  "run_id": 46239358794,
-  "source_sha": "c281cbdaa6f9114b3c93863dcd5839bb7c2763f4",
-  "web_artifact_id": 15301920993,
-  "windows_artifact_id": 15301891316,
-  "mac_artifact_id": 15301781227,
-  "created_at": "2026-11-29T08:11:30.000Z"
+  "run_id": 46249261200,
+  "source_sha": "dcd4c522b81f02c33b634458332efbc012f5a789",
+  "web_artifact_id": 15305651015,
+  "windows_artifact_id": 15304869216,
+  "mac_artifact_id": 15304719767,
+  "created_at": "2026-11-29T09:59:37.533Z"
 }
