@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation
+
+- Refreshed the built-in Help source, project reference and developer code guide for GitHub, grouped tabs, Preview and the current release.
+
 ## 0.8.9 (32) — fixes from the owner's iPad testing
 - iPad with a keyboard case: the bottom line (word count and syntax result) stays on screen. It used to stay hidden after switching apps while the iPad was held sideways. New permanent iPad/iPhone simulator check with a keyboard attached: sideways, after switching apps, after tapping My files, after turning upright.
 - vi: a search typed on the ":" line, also after '<,'> (e.g. :'<,'>/node/), now goes round to the top of the file like real vim and puts the cursor on the line found; "Pattern not found: node" only when the text really is not there. Checked on every platform.

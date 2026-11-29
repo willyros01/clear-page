@@ -2,6 +2,10 @@
 
 Work in small, reviewable steps. Keep one shared editor for all platforms.
 
+## 0.8.9 (32) — release documentation
+
+The [code guide](CODE-GUIDE.md) follows the released source and maps the GitHub, tabs, Preview and syntax components. The online [Full User Guide](https://www.cuberoot-systems.com/ate/guide/) covers user workflows.
+
 ## 0.8.9 (30) — GitHub, super tabs and ATE blue
 Owner tested the web test page (cuberoot-systems.com/ate/github-test/) on 26 November 2026 and approved building every platform: GitHub groups A–F with Sign in with GitHub, super tabs, the blue main colour, the rearranged GitHub page (prototype approved), branch tree. Apple builds on Xcode 27.0. Linux built from the same commit as the other platforms.
 
