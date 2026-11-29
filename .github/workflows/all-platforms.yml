@@ -50,8 +50,7 @@ jobs:
           name: windows-browser-evidence
           path: editor-evidence/*
   mac-build:
-    # Runs at the same time as the browser checks; nothing is published unless every job passes.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all-platforms]')
+    needs: browser
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -118,7 +117,7 @@ jobs:
           name: ate-mac-native-evidence
           path: ${{ runner.temp }}/mac-testflight-native.txt
   mac-release:
-    needs: [mac-build, browser]
+    needs: [mac-build]
     strategy:
       fail-fast: false
       matrix:
@@ -164,8 +163,7 @@ jobs:
             ${{ runner.temp }}/ate-mac-${{ matrix.channel }}/*.log
             ${{ runner.temp }}/ate-mac-${{ matrix.channel }}/notary.json
   windows:
-    # Runs at the same time as the browser checks; nothing is published unless every job passes.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all-platforms]')
+    needs: browser
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
@@ -319,8 +317,7 @@ jobs:
       contents: write
       actions: read
   android:
-    # Runs at the same time as the browser checks; nothing is published unless every job passes.
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all-platforms]')
+    needs: browser
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

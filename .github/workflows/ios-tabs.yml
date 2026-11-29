@@ -41,7 +41,7 @@ jobs:
           name: ios-tabs-browser-evidence-attempt-${{ github.run_attempt }}
           path: editor-evidence/*
   simulator:
-    # Runs at the same time as the regression checks; TestFlight still needs both to pass.
+    needs: regression
     runs-on: xcode-27
     timeout-minutes: 60
     strategy:
@@ -162,7 +162,7 @@ jobs:
             ${{ runner.temp }}/keyboard-case-tests.log
             ${{ runner.temp }}/ATEKeyboardCase.xcresult
   testflight:
-    # 29 Nov, owner's order: upload to TestFlight at once, while the checks run alongside.
+    needs: [regression, simulator]
     if: github.event_name == 'push' || !inputs.tests_only
     runs-on: xcode-27
     timeout-minutes: 60
