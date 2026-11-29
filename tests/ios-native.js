@@ -13,6 +13,16 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
  if(!android){
   let photos=false;try{await Filesystem.stat({path:'ate-store-photos-only.json',directory:Directory.Documents});photos=true}catch{}
   if(photos){try{await captureStoreShots()}catch(e){await Filesystem.writeFile({path:'ate-store-photo-error.json',directory:Directory.Documents,encoding:Encoding.UTF8,data:JSON.stringify({error:e.message})})}return}
+  // Keyboard-case mode (iPad/iPhone simulator check only): keep the cursor in the text without a tap.
+  // iOS shows no on-screen keyboard for a focus that no finger caused - exactly like a keyboard case attached.
+  let keyboardCase=false;try{await Filesystem.stat({path:'ate-keyboard-case-only.json',directory:Directory.Documents});keyboardCase=true}catch{}
+  if(keyboardCase){
+   const mark=document.createElement('div');mark.id='keyboardCaseMark';mark.style.cssText='position:fixed;top:0;left:45%;font:12px Arial;background:#ff0;color:#000;z-index:9999;pointer-events:none';document.body.append(mark);
+   setInterval(()=>{const content=document.querySelector('.cm-content');if(!content||document.querySelector('dialog[open]'))return;
+    if(!content.contains(document.activeElement))content.focus();
+    mark.textContent=content.contains(document.activeElement)?'Keyboard case: typing position held':'Keyboard case: not in the text'},300);
+   return;
+  }
  }
 
  const marker='ATE_IPAD_SYNTAX_VERIFICATION_ONLY',checks=[],$=id=>document.getElementById(id);

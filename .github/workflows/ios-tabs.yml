@@ -126,19 +126,14 @@ jobs:
           DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
           xcrun simctl ui "$DEVICE" content_size accessibility-extra-extra-extra-large
           xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -only-testing:ATEFunctionalTests/ATEFunctionalTests/testToolbarAndSaveVisibility -only-testing:ATEFunctionalTests/ATEFunctionalTests/testProjectLayoutAccessibility -resultBundlePath "$RUNNER_TEMP/ATELargeText.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/large-text-tests.log" | awk '/Test Case|PASS native|error:|failed|App animations|TEST SUCCEEDED/ { print; fflush() }' || { tail -80 "$RUNNER_TEMP/large-text-tests.log"; exit 1; }
-      - name: Keyboard case attached (no on-screen keyboard) keeps the bottom line
+      - name: Keyboard case (cursor in the text, no on-screen keyboard) keeps the bottom line
         run: |
           set -o pipefail
           DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
           xcrun simctl ui "$DEVICE" content_size large
-          # Connect the simulator's hardware keyboard, like a keyboard case: iOS then shows no on-screen keyboard.
-          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool true
-          SIM_APP="$(xcode-select -p)/Applications/Simulator.app"
-          [ -d "$SIM_APP" ] || { echo "Simulator app not found at $SIM_APP"; exit 1; }
-          open -a "$SIM_APP" --args -CurrentDeviceUDID "$DEVICE"
-          sleep 10
-          xcrun simctl terminate "$DEVICE" io.github.willyros01.clearpage || true
-          xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DerivedData" -only-testing:ATEFunctionalTests/ATEFunctionalTests/testKeyboardCaseKeepsBottomLine -resultBundlePath "$RUNNER_TEMP/ATEKeyboardCase.xcresult" CODE_SIGNING_ALLOWED=NO -test-timeouts-enabled YES -default-test-execution-time-allowance 600 -maximum-test-execution-time-allowance 900 2>&1 | tee "$RUNNER_TEMP/keyboard-case-tests.log" | awk '/Test Case|PASS native|BOTTOM LINE|error:|failed|TEST SUCCEEDED/ { print; fflush() }' && R=0 || R=1
+          # GitHub's Macs have no Simulator app, so no keyboard can be "connected". Instead the test build keeps
+          # the cursor in the text without a tap: iOS then shows no on-screen keyboard, as with a keyboard case.
+          bash build/ios-keyboard-case.sh "$DEVICE" "$RUNNER_TEMP/keyboard-case-tests.log" && R=0 || R=1
           if [ "${{ inputs.expect_bug }}" = "true" ]; then
             if [ $R = 1 ] && grep -q "BOTTOM LINE HIDDEN" "$RUNNER_TEMP/keyboard-case-tests.log"; then
               echo "## Proof run: the check found the bug in the OLD code (bottom line hidden), as it should" >> "$GITHUB_STEP_SUMMARY"; exit 0
