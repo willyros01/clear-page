@@ -1,6 +1,8 @@
 # Another Text Editor (ATE)
 
-Current release: **0.6.0 (19)** for iPhone/iPad, universal Mac TestFlight/website, Windows and Android. All existing offline checkers are retained, with Python syntax, SQLite SQL and selected Markdown lint now included. Menus and configuration use **12pt text**, headings at most **14pt**. Document text keeps an independent **27pt / 36px default**, adjustable from 10 to 54pt.
+For ATE 0.8.9, see the [current README](https://github.com/willyros01/clear-page/blob/desktop/README.md), the [developer code guide](https://github.com/willyros01/clear-page/blob/desktop/CODE-GUIDE.md) and the [online user guide](https://www.cuberoot-systems.com/ate/guide/).
+
+This branch documents the earlier release **0.6.0 (19)** for iPhone/iPad, universal Mac TestFlight/website, Windows and Android. All existing offline checkers are retained, with Python syntax, SQLite SQL and selected Markdown lint now included. Menus and configuration use **12pt text**, headings at most **14pt**. Document text keeps an independent **27pt / 36px default**, adjustable from 10 to 54pt.
 
 [Downloads](https://www.cuberoot-systems.com/ate/) · [Release verification](RELEASE-0.6.0.md) · [Progress tracking](TODO.md)
 
