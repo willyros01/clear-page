@@ -18,12 +18,14 @@ In Menu → Tools choose Basic or Advanced. Basic retains ordinary open/edit/sav
 | --- | --- |
 | iPhone/iPad | Files → On My iPhone/iPad → ATE → ATEProjects |
 | Android | Private local app storage, separate from recovery drafts |
-| Mac/Windows | Scoped local app-data filesystem; Mac TestFlight uses its sandbox |
+| Mac/Windows/Linux | Scoped local app-data filesystem; Mac TestFlight uses its sandbox |
 | Web | IndexedDB for this browser and site, separate from limited tab recovery |
 
 Export ZIP backups before clearing app/browser data or moving devices. ZIP preserves ordinary UTF-8 source/configuration files and relative folders for other IDEs. ATE's JSON `project.ateproj` manifest lists files but does not contain their contents. ATE does not generate Xcode projects, compiler targets or build settings. No project code is executed.
 
-Local tab recovery remembers project associations across restarts. The tab × closes one file; Mac/Windows/Android Exit keeps a separate whole-app confirmation. Cancelling a save while exiting keeps all tabs and drafts. Web Exit clears the editor without deleting saved projects; downloads cannot be independently confirmed, so saved recovery is retained.
+Local tab recovery remembers project associations across restarts. The tab × closes one file; Mac/Windows/Linux/Android Exit keeps a separate whole-app confirmation. Cancelling a save while exiting keeps all tabs and drafts. Web Exit clears the editor without deleting saved projects; downloads cannot be independently confirmed, so saved recovery is retained.
+
+Each local project has its own tab group. ATE supports up to 12 tabs per group and 30 across the workspace. GitHub repository branches use their own groups and save through GitHub. See the [code guide](CODE-GUIDE.md).
 
 ## Manifest version 1
 
