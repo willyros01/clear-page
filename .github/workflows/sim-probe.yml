@@ -28,17 +28,14 @@ jobs:
       - name: Keyboard-case check with the FIX, then with the OLD code
         run: |
           DEVICE=$(cat "$RUNNER_TEMP/dev.txt")
-          run(){ xcodebuild test -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -derivedDataPath "$RUNNER_TEMP/DD" -only-testing:ATEFunctionalTests/ATEFunctionalTests/testKeyboardCaseKeepsBottomLine CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/$1.log" 2>&1 && echo passed || echo failed; }
-          A=$(run fix)
-          grep -E "PASS native|BOTTOM LINE|on-screen keyboard|error:" "$RUNNER_TEMP/fix.log" | cut -c1-300 | head -20
-          git checkout 830d2ca~1 -- src/keyboard-line.js src/app.js && npm run build >/dev/null && node scripts/prepare-ios.mjs >/dev/null
-          B=$(run old)
-          grep -E "PASS native|BOTTOM LINE|on-screen keyboard|error:" "$RUNNER_TEMP/old.log" | cut -c1-300 | head -20
+          bash build/ios-keyboard-case.sh "$DEVICE" "$RUNNER_TEMP/fix.log" && A=passed || A=failed
+          git checkout 830d2ca~1 -- src/keyboard-line.js src/app.js
+          bash build/ios-keyboard-case.sh "$DEVICE" "$RUNNER_TEMP/old.log" && B=passed || B=failed
+          for f in fix old; do echo "=== $f"; grep -E "PASS native|BOTTOM LINE|on-screen keyboard|not in the text|error:" "$RUNNER_TEMP/$f.log" | cut -c1-260 | head -12; done
           {
-            echo "## Keyboard-case check on GitHub's iPad simulator (no Simulator app, nothing connected by hand)"
+            echo "## Keyboard-case check on GitHub's iPad simulator (cursor kept in the text, no on-screen keyboard)"
             echo "- With the fix: $A"
             echo "- With the old code: $B"
-            if grep -q "iOS showed its keyboard" "$RUNNER_TEMP/fix.log"; then echo "- The on-screen keyboard appeared, so this machine cannot copy a keyboard case this way"; fi
-            if [ "$A" = passed ] && grep -q "BOTTOM LINE HIDDEN" "$RUNNER_TEMP/old.log"; then echo "- RESULT: the check works here: it passes with the fix and catches the old bug"; else echo "- RESULT: this way does not prove it; another way is needed"; fi
+            if [ "$A" = passed ] && grep -q "BOTTOM LINE HIDDEN" "$RUNNER_TEMP/old.log"; then echo "- RESULT: the check works: it passes with the fix and catches the old bug"; else echo "- RESULT: not proven yet"; fi
           } >> "$GITHUB_STEP_SUMMARY"
           cat "$GITHUB_STEP_SUMMARY"
