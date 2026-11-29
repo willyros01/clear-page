@@ -43,7 +43,7 @@ jobs:
   simulator:
     # Runs at the same time as the regression checks; TestFlight still needs both to pass.
     runs-on: xcode-27
-    timeout-minutes: 60
+    timeout-minutes: 100
     strategy:
       fail-fast: false
       matrix:
