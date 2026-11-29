@@ -553,28 +553,33 @@ final class ATEFunctionalTests: XCTestCase {
         XCTAssertTrue(ok, "Bottom line (word count and syntax) hidden " + moment + "\n" + app.debugDescription, file: file, line: line)
         print("PASS native UI: keyboard case, bottom line shows " + moment)
     }
+    func holdingTypingPosition(_ moment: String) {
+        let mark = app.staticTexts["Keyboard case: typing position held"]
+        XCTAssertTrue(mark.waitForExistence(timeout: 15), "The cursor is not in the text " + moment + "\n" + app.debugDescription)
+        XCTAssertEqual(app.keyboards.count, 0, "iOS showed its on-screen keyboard " + moment + "; a keyboard case shows none\n" + app.debugDescription)
+    }
     func testKeyboardCaseKeepsBottomLine() {
         // 28 Nov: iPad with a keyboard case, held sideways. After switching apps the bottom line stayed hidden.
-        // Runs in its own step with the simulator's hardware keyboard connected (no on-screen keyboard).
-        menu(); app.buttons["New"].tap()
-        rename("case.c")
+        // Runs in its own step on the test build: the app keeps the cursor in the text without a tap,
+        // so iOS shows no on-screen keyboard, exactly as with a keyboard case attached.
         rotateToLandscape(true)
-        editor().tap(); editor().typeText("int main(void) { return 0; }")
-        XCTAssertEqual(app.keyboards.count, 0, "The test needs a connected keyboard and no on-screen keyboard, but iOS showed its keyboard\n" + app.debugDescription)
-        bottomLineShows("while typing sideways")
+        holdingTypingPosition("while sideways")
+        bottomLineShows("while sideways with the cursor in the text")
         XCUIDevice.shared.press(.home)
         RunLoop.current.run(until: Date().addingTimeInterval(2))
         app.activate()
         rotateToLandscape(true)
-        editor().tap()
+        holdingTypingPosition("after switching apps")
         bottomLineShows("after switching apps and back")
         let myFiles = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "My files")).firstMatch
         XCTAssertTrue(myFiles.waitForExistence(timeout: 10), app.debugDescription)
         myFiles.tap()
+        holdingTypingPosition("after tapping My files")
         bottomLineShows("after tapping My files")
         myFiles.tap()
         bottomLineShows("after tapping My files again")
         rotateToLandscape(false)
+        holdingTypingPosition("after turning upright")
         bottomLineShows("after turning upright")
     }
     func testFirstUseTermsAndPersistence() {
