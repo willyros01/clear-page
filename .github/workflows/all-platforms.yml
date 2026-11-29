@@ -20,12 +20,12 @@ concurrency:
   group: ate-coordinated-release
   cancel-in-progress: false
 env:
-  ATE_BUILD_NUMBER: "32"
+  ATE_BUILD_NUMBER: "33"
 jobs:
   browser:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all-platforms]')
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

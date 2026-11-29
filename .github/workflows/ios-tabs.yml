@@ -18,11 +18,11 @@ concurrency:
   group: ate-ios-tabs-${{ github.ref }}
   cancel-in-progress: true
 env:
-  ATE_BUILD_NUMBER: "32"
+  ATE_BUILD_NUMBER: "33"
 jobs:
   regression:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -2,6 +2,9 @@
 
 Work in small, reviewable steps. Keep one shared editor for all platforms.
 
+## 0.8.9 (33) — vi like real vim
+vi is compared with real vim 9.1 in every build (208 commands); fixes for search, undo, deletes, :m/:t/:co/:&/:</:> and plain vim settings.
+
 ## 0.8.9 (30) — GitHub, super tabs and ATE blue
 Owner tested the web test page (cuberoot-systems.com/ate/github-test/) on 26 November 2026 and approved building every platform: GitHub groups A–F with Sign in with GitHub, super tabs, the blue main colour, the rearranged GitHub page (prototype approved), branch tree. Apple builds on Xcode 27.0. Linux built from the same commit as the other platforms.
 

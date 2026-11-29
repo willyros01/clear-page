@@ -1,0 +1,837 @@
+{
+ "vim": "VIM - Vi IMproved 9.1 (2024 Jan 02, compiled Aug 24 2026 22:13:04)",
+ "results": {
+  "h j k l": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 3"
+  },
+  "w (next word)": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 11"
+  },
+  "b (back word)": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "13 12"
+  },
+  "e (word end)": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 15"
+  },
+  "W B E": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 3"
+  },
+  "0 ^ $": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "gg G": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "5G": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  "count j": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  "f x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 12"
+  },
+  "F x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 12"
+  },
+  "t x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 11"
+  },
+  "T x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 13"
+  },
+  "; and ,": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 12"
+  },
+  "% bracket match": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  "{ }": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "ge": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 20"
+  },
+  "- + <CR>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "6 1"
+  },
+  "x": {
+   "text": "include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "3x": {
+   "text": "clude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "X": {
+   "text": "#nclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "dd": {
+   "text": "\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "3dd": {
+   "text": "    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 5"
+  },
+  "dw": {
+   "text": "#include <stdio.h>\n\nadd(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "de": {
+   "text": "#include <stdio.h>\n\n add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "d$": {
+   "text": "#include <stdio.h>\n\nint \n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "D": {
+   "text": "#include <stdio.h>\n\nint \n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "d0": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\na + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "dG": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */",
+   "pos": "4 5"
+  },
+  "dgg": {
+   "text": "\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "dj": {
+   "text": "#include <stdio.h>\n\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "dk": {
+   "text": "#include <stdio.h>\n\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "dfa": {
+   "text": "#include <stdio.h>\n\ndd(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "dta": {
+   "text": "#include <stdio.h>\n\nadd(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "d%": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) \n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 22"
+  },
+  "cw": {
+   "text": "#include <stdio.h>\n\nlong add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "ce": {
+   "text": "#include <stdio.h>\n\nnew add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 3"
+  },
+  "cc": {
+   "text": "#include <stdio.h>\n\ntext\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "C": {
+   "text": "#include <stdio.h>\n\nint addend\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 10"
+  },
+  "s": {
+   "text": "Xinclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "S": {
+   "text": "#include <stdio.h>\n\nline\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "r": {
+   "text": "Xinclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "3r": {
+   "text": "ZZZclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 3"
+  },
+  "R": {
+   "text": "#include <stdio.h>\n\nABC add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 3"
+  },
+  "~": {
+   "text": "#INclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 4"
+  },
+  "J": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 24"
+  },
+  "3J": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 24"
+  },
+  ".": {
+   "text": "clude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "dd then .": {
+   "text": "int add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "cw then .": {
+   "text": "#include <stdio.h>\n\nfoo foo(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 7"
+  },
+  "i": {
+   "text": "abc#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 3"
+  },
+  "a": {
+   "text": "#abcinclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 4"
+  },
+  "I": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    xxreturn a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 6"
+  },
+  "A": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */yy\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 29"
+  },
+  "o": {
+   "text": "#include <stdio.h>\nline\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 4"
+  },
+  "O": {
+   "text": "#include <stdio.h>\n\nline\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "insert with Enter": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\nx = 1;\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 6"
+  },
+  "insert brackets": {
+   "text": "#include <stdio.h>\nif (a) { b(); }\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 15"
+  },
+  "insert BS": {
+   "text": "ad#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "2i": {
+   "text": "abab#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 4"
+  },
+  "yy p": {
+   "text": "#include <stdio.h>\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "yy P": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "yw p": {
+   "text": "#include <stdio.h>#\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 19"
+  },
+  "3yy p": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}\n#include <stdio.h>\n\nint add(int a, int b) {",
+   "pos": "15 1"
+  },
+  "dd p (move line)": {
+   "text": "\n#include <stdio.h>\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "x p (swap chars)": {
+   "text": "i#nclude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "y$ P": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 23"
+  },
+  "named register": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n#include <stdio.h>\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "append register": {
+   "text": "#include <stdio.h>\n\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "yank in visual": {
+   "text": "#include <stdio.h>#inc\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 22"
+  },
+  "u": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "u twice": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "<C-r>": {
+   "text": "\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "U line undo": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "diw": {
+   "text": "#include <stdio.h>\n\nint (int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 5"
+  },
+  "daw": {
+   "text": "#include <stdio.h>\n\nint(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  "ciw": {
+   "text": "#include <stdio.h>\n\nint name(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 8"
+  },
+  "di(": {
+   "text": "#include <stdio.h>\n\nint add() {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 9"
+  },
+  "da(": {
+   "text": "#include <stdio.h>\n\nint add {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 8"
+  },
+  "ci\"": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    it total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 6"
+  },
+  "di{": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "yi( P": {
+   "text": "#include <stdio.h>\n\nint a, int bint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 12"
+  },
+  "v d": {
+   "text": "clude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "V d": {
+   "text": "int add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "V y p": {
+   "text": "#include <stdio.h>\n\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "v ~": {
+   "text": "#INClude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "V >": {
+   "text": "\t#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "V <": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nreturn a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "<C-v> d": {
+   "text": "nclude <stdio.h>\n\nt add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "<C-v> I": {
+   "text": "#include <stdio.h>\n\n// int add(int a, int b) {\n//     return a + b; /* sum */\n// }\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "gv": {
+   "text": "clude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "o in visual": {
+   "text": "lude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  ">>": {
+   "text": "\t#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "<<": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nreturn a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "3>>": {
+   "text": "\t#include <stdio.h>\n\n\tint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "/ search": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 9"
+  },
+  "/ n": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 13"
+  },
+  "/ n N": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 13"
+  },
+  "? search": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "11 9"
+  },
+  "? n": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 5"
+  },
+  "*": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 13"
+  },
+  "#": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "10 9"
+  },
+  "/ wraps": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 2"
+  },
+  "/ with offset none": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 17"
+  },
+  "search regex": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "ma 'a": {
+   "text": "#include <stdio.h>\n\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 5"
+  },
+  "ma `a": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 5"
+  },
+  "d`a": {
+   "text": "#include <stdio.h>\n\nint \n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 4"
+  },
+  ":5": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  ":$": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "14 1"
+  },
+  ":s": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return X + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  ":s g": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return X + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  ":%s": {
+   "text": "#include <stdio.h>\n\nlong add(long a, long b) {\n    return a + b; /* sum */\n}\n\nlong main(void) {\n    long total = add(2, 3);\n    prlongf(\"total: %d\\n\", total);\n    if (total > 4) {\n        prlongf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "11 9"
+  },
+  ":%s count": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 1"
+  },
+  ":2,4d": {
+   "text": "#include <stdio.h>\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  ":g/pat/d": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    if (total > 4) {\n    }\n    return 0;\n}",
+   "pos": "10 5"
+  },
+  ":v/pat/d": {
+   "text": "int add(int a, int b) {\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n        printf(\"big\\n\");",
+   "pos": "5 9"
+  },
+  ":m": {
+   "text": "#include <stdio.h>\n\n    return a + b; /* sum */\n}\nint add(int a, int b) {\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  ":t": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\nint add(int a, int b) {\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "6 1"
+  },
+  ":co": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}\nint add(int a, int b) {",
+   "pos": "15 1"
+  },
+  ":/pat": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 5"
+  },
+  ":/pat n": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 9"
+  },
+  ":?pat": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "11 9"
+  },
+  ":?pat n": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 7"
+  },
+  ":/pat/d": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "7 5"
+  },
+  ":'<,'> s": {
+   "text": "#include <stdio.h>\n\nint Ydd(int Y, int b) {\n    return Y + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  ":'<,'>/pat": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 5"
+  },
+  ":y :pu": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\nint add(int a, int b) {\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "6 1"
+  },
+  ":d": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  ":j": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; /* sum */ }\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  ":> :<": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  ":normal": {
+   "text": "#include <stdio.h>;\n;\nint add(int a, int b) {;\n    return a + b; /* sum */;\n};\n;\nint main(void) {;\n    int total = add(2, 3);;\n    printf(\"total: %d\\n\", total);;\n    if (total > 4) {;\n        printf(\"big\\n\");;\n    };\n    return 0;;\n};",
+   "pos": "14 2"
+  },
+  ":sort": {
+   "text": "#include <stdio.h>\n\n    return a + b; /* sum */\nint add(int a, int b) {\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 5"
+  },
+  ":.,+2d": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  ":&": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 1;\n}",
+   "pos": "13 5"
+  },
+  "<C-a>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(3, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 21"
+  },
+  "<C-x>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 2);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 24"
+  },
+  "5<C-a>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(7, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "8 21"
+  },
+  "xp twice": {
+   "text": "in#clude <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 3"
+  },
+  "qa macro": {
+   "text": "#include <stdio.h>;\n;\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "@@": {
+   "text": "#include <stdio.h>!\n!\nint add(int a, int b) {!\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 24"
+  },
+  "o on indented line": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\nnew\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 3"
+  },
+  "O on indented line": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nnew\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 3"
+  },
+  "Enter in indented insert": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\nz\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "5 1"
+  },
+  "typed close brace": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n}\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "11 1"
+  },
+  "open paren insert": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}\nfoo(",
+   "pos": "15 4"
+  },
+  "d}": {
+   "text": "#include <stdio.h>\n\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "d{": {
+   "text": "#include <stdio.h>\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "dw at line end": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b{\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 21"
+  },
+  "d/pat": {
+   "text": "#include <stdio.h>\n\nmain(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "c}": {
+   "text": "#include <stdio.h>\n\nx\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "y} P": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n}",
+   "pos": "14 1"
+  },
+  "dw last word": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 22"
+  },
+  "ci( no parens": {
+   "text": "#include <stdio.h>\n\nint add(x) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 9"
+  },
+  "di\" none": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "ci{ inner block": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\nx\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "yi{ p": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}\n    return a + b; /* sum */",
+   "pos": "15 5"
+  },
+  "U twice": {
+   "text": "#include <stdio.h>\n\n add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "U after other line": {
+   "text": "#include <stdio.h>\n\nnt add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  ":m0": {
+   "text": "}\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  ":m$": {
+   "text": "#include <stdio.h>\n\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}\nint add(int a, int b) {",
+   "pos": "14 1"
+  },
+  ":t0": {
+   "text": "    return a + b; /* sum */\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 5"
+  },
+  ":t.": {
+   "text": "#include <stdio.h>\n    return a + b; /* sum */\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 5"
+  },
+  ":m+1": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  ":3,4m6": {
+   "text": "#include <stdio.h>\n\n}\n\nint add(int a, int b) {\n    return a + b; /* sum */\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "6 5"
+  },
+  ":>>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n\t\t    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 7"
+  },
+  ":j no range": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) { return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  ":sort all": {
+   "text": "\n\n        printf(\"big\\n\");\n    if (total > 4) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    return 0;\n    return a + b; /* sum */\n    }\n#include <stdio.h>\nint add(int a, int b) {\nint main(void) {\n}\n}",
+   "pos": "1 1"
+  },
+  ":s no match": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "/regex vim": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 5"
+  },
+  "/regex group": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "u after x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a  b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u after dw": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u after A": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 27"
+  },
+  "u after :s": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "u after :s g": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "u after dd mid": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "u after cw": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u after :%s first line": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "u after >>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "u after J": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "u after p": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "u u <C-r>": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a  b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u xx": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a  b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u 3x": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u ex then dd": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return X + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "u o": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "u cw .": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a zz b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 17"
+  },
+  "u slow typing": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 27"
+  },
+  "u slow cw": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 14"
+  },
+  "u redo cleared": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    turn a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 5"
+  },
+  "u after U": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return  ; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 1"
+  },
+  "u macro": {
+   "text": "#include <stdio.h>;\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "u in visual d": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  },
+  "u :g": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "9 5"
+  },
+  "u :m": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "u 2u": {
+   "text": "include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "<C-r> twice": {
+   "text": "include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "u x on empty line": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "u x empty then u": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "u i esc": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "4 13"
+  },
+  "u xx on empty": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "2 1"
+  },
+  "gJ": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 24"
+  },
+  "g~w": {
+   "text": "#include <stdio.h>\n\nINT add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "gUw": {
+   "text": "#include <stdio.h>\n\nINT add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "guu": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "ddP": {
+   "text": "#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "3 1"
+  },
+  "yyP count": {
+   "text": "#include <stdio.h>\n#include <stdio.h>\n#include <stdio.h>\n#include <stdio.h>\n\nint add(int a, int b) {\n    return a + b; /* sum */\n}\n\nint main(void) {\n    int total = add(2, 3);\n    printf(\"total: %d\\n\", total);\n    if (total > 4) {\n        printf(\"big\\n\");\n    }\n    return 0;\n}",
+   "pos": "1 1"
+  }
+ }
+}

@@ -4,7 +4,8 @@ Last updated: 12 November 2026 (UTC).
 
 Feature backlog: [ATE features to-do list](FEATURES-TODO.md), recorded 15 November 2026, with six planned features in the agreed priority order.
 
-## Next build batch (owner report, 29 November 2026). Build only when the owner says so.
+## 0.8.9 (33) batch (owner reports, 29 November 2026). Owner approved building on 29 November 2026.
+0. Owner: fix items 1-12 from the comparison with real vim, keep the comparison as a check in every build (tests/browser/vim-compare.mjs, expected results from real vim in tests/vim-compare/expected.json).
 1. vi on iPad and iPhone (all platforms): after a search on the ":" line (:/inc), pressing n repeated an OLDER search instead ("No match found /j/"). Real vim makes :/inc the search that n and N repeat. Fixed in code; checks on every platform (browser Chrome and Safari engine, Mac/Windows/Linux app, iPad/iPhone/Android in-app) - each proven to fail without the fix and pass with it. Not yet built.
 
 ## 0.8.9 (32) batch (owner reports, 28 November 2026). Owner approved building on 28 November 2026.
