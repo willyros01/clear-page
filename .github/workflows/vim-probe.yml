@@ -1,0 +1,19 @@
+name: vi probe in Safari's engine (no app is made)
+on:
+  push:
+    branches: [vim-probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: sudo find /etc/apt/sources.list.d -iname '*microsoft*' -print -delete || true
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/browser/vim-probe.mjs
