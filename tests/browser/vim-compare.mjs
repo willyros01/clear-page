@@ -35,8 +35,15 @@ async function run(browser,[name,keys]){
   }
   await page.waitForTimeout(250);
   return await page.evaluate(()=>{const text=[...document.querySelectorAll('.cm-content .cm-line')].map(e=>e.textContent).join('\n');const sel=getSelection();let pos='?';
-   try{const n=sel.focusNode,line=(n.nodeType===1?n:n.parentElement).closest('.cm-line'),lines=[...document.querySelectorAll('.cm-content .cm-line')],r=document.createRange();r.setStart(line,0);r.setEnd(n,sel.focusOffset);pos=`${lines.indexOf(line)+1} ${r.toString().length+1}`}catch{}
-   return {text,pos}});
+   const lines=[...document.querySelectorAll('.cm-content .cm-line')];
+   const at=(n,off)=>{const line=(n.nodeType===1?n:n.parentElement).closest('.cm-line'),r=document.createRange();r.setStart(line,0);r.setEnd(n,off);return `${lines.indexOf(line)+1} ${r.toString().length+1}`};
+   // Read where vim draws its block cursor (the same in every browser engine); fall back to the text selection.
+   try{const fat=document.querySelector('.cm-fat-cursor');if(fat){const b=fat.getBoundingClientRect(),x=b.left+Math.min(2,b.width/4),y=b.top+b.height/2;
+    const c=document.caretRangeFromPoint?document.caretRangeFromPoint(x,y):(()=>{const p=document.caretPositionFromPoint(x,y);const r=document.createRange();r.setStart(p.offsetNode,p.offset);return r})();
+    if(c&&c.startContainer.parentElement?.closest('.cm-line'))pos=at(c.startContainer,c.startOffset)}}catch{}
+   let selPos='?';try{selPos=at(sel.focusNode,sel.focusOffset)}catch{}
+   if(pos==='?')pos=selPos;
+   return {text,pos,selPos}});
  }catch(e){return {text:'(could not run: '+e.message.split('\n')[0]+')',pos:'?'}}
  finally{await context.close()}
 }
@@ -52,7 +59,7 @@ for(const [engineName,engine] of Object.entries(engines)){
   const want=expected.results[name],got=results[name];
   const textOk=want.text===got.text,posOk=want.pos===got.pos;
   if(textOk&&posOk){same++;console.log(`PASS ${label}: vi same as real vim - ${name} (keys ${keys})`);continue}
-  const what=!textOk?'text differs':'cursor differs (vim line/column '+want.pos+', ATE '+got.pos+')';
+  const what=!textOk?'text differs':'cursor differs (vim line/column '+want.pos+', ATE '+got.pos+'; text cursor '+got.selPos+')';
   if(KNOWN[name]){known++;console.log(`NOTE ${label}: known difference from real vim - ${name}: ${KNOWN[name]}`);continue}
   failed++;console.log(`FAIL ${label}: vi NOT the same as real vim - ${name} (keys ${keys}): ${what}`);
   if(!textOk){const a=want.text.split('\n'),b=got.text.split('\n');for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i]){console.log(`     line ${i+1}: vim ${JSON.stringify(a[i])}  ATE ${JSON.stringify(b[i])}`);}}
