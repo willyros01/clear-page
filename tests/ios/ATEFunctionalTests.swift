@@ -33,7 +33,12 @@ final class ATEFunctionalTests: XCTestCase {
             agree.coordinate(withNormalizedOffset: CGVector(dx: 0, dy: 0)).withOffset(CGVector(dx: 14, dy: 16)).tap()
             let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "enabled == true"), object: accept)
             XCTAssertEqual(XCTWaiter.wait(for: [enabled], timeout: 5), .completed, app.debugDescription)
-            for _ in 0..<6 { if accept.isHittable && app.frame.contains(accept.frame) { break }; app.webViews.firstMatch.swipeUp() }
+            // The Terms box ends above the home bar, so Accept counts as "on screen" while its lower half is still
+            // hidden inside the box (28 Nov, iPhone: the tap landed on the hidden half). Scroll until the whole
+            // button sits clear of the bottom edge.
+            func acceptClear() -> Bool { accept.isHittable && accept.frame.maxY <= app.frame.maxY - 60 && accept.frame.minY >= app.frame.minY + 60 }
+            for _ in 0..<10 { if acceptClear() { break }; app.webViews.firstMatch.swipeUp() }
+            if !acceptClear() { print("NOTE native UI: Terms Accept button still near the screen edge after scrolling: \(accept.frame)") }
             XCTAssertTrue(accept.isEnabled && accept.isHittable, app.debugDescription)
             accept.tap()
             // A cold app can miss the first tap on Accept; tap once more and say so in the log (never silently).
