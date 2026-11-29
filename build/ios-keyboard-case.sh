@@ -3,6 +3,7 @@
 # The test build keeps the cursor in the text and tells iOS not to draw its on-screen keyboard,
 # exactly as with a keyboard case attached. Usage: ios-keyboard-case.sh <device id> <log file>
 set -o pipefail
+rm -rf "${RUNNER_TEMP:-/tmp}/ATEKeyboardCase.xcresult"
 ATE_IOS_VERIFICATION=1 npm run build && node scripts/prepare-ios.mjs || exit 1
 xcodebuild build-for-testing -project ios/App/App.xcodeproj -scheme ATEFunctional -configuration Debug -destination "platform=iOS Simulator,id=$1" -derivedDataPath "${RUNNER_TEMP:-/tmp}/DerivedData" CODE_SIGNING_ALLOWED=NO > "${RUNNER_TEMP:-/tmp}/keyboard-case-build.log" 2>&1 || { tail -60 "${RUNNER_TEMP:-/tmp}/keyboard-case-build.log"; exit 1; }
 xcrun simctl terminate "$1" io.github.willyros01.clearpage || true
