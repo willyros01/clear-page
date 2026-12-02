@@ -7,3 +7,7 @@
 - Never commit credentials, signing keys, user documents, or draft contents.
 - Test meaningful behavior before publishing. Do not claim native or device acceptance from browser tests.
 - Keep ROADMAP.md and CHANGELOG.md current.
+
+## Required App Design Guideline
+
+Before starting or resuming any coding work in this repository, read the current `App-Design-Guideline.txt` in full. This applies to planning, code reviews, scripts, bug fixes, tests, builds, and deployments. Look up the exact filename in Willy’s ChatGPT Library. If you cannot access the current guideline, pause and tell Willy before proceeding.
