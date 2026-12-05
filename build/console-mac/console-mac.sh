@@ -9,8 +9,18 @@ TMP="$RUNNER_TEMP/console-mac"; mkdir -p "$TMP"
 echo "Xcode: $(xcodebuild -version | head -1)"
 command -v xcodegen >/dev/null || brew install xcodegen >/dev/null
 VERSION=$(tr -d '[:space:]' < "$SRC/VERSION")
+# The Mac edition is switched on only in this Mac build's own copy of the project,
+# so the iPhone and iPad build (Marker repo) is not affected in any way.
+python3 - "$SRC/project.yml" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+line = "        CODE_SIGN_STYLE: Automatic\n"
+assert s.count(line) == 2, "project.yml layout changed"
+s = s.replace(line, line + "        SUPPORTS_MACCATALYST: YES\n        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO\n")
+open(p, "w").write(s)
+PY
 (cd "$SRC" && xcodegen generate --quiet)
-MAC=(-project "$SRC/Console.xcodeproj" -scheme Console SUPPORTS_MACCATALYST=YES SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD=NO)
+MAC=(-project "$SRC/Console.xcodeproj" -scheme Console)
 
 words() {   # plain words on the run page for each test
   python3 -c '
