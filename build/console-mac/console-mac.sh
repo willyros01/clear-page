@@ -17,7 +17,7 @@ import sys
 p = sys.argv[1]; s = open(p).read()
 line = "        CODE_SIGN_STYLE: Automatic\n"
 assert s.count(line) == 2, "project.yml layout changed"
-s = s.replace(line, line + "        SUPPORTS_MACCATALYST: YES\n        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO\n")
+s = s.replace(line, line + "        SUPPORTS_MACCATALYST: YES\n        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO\n        DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: NO\n")
 open(p, "w").write(s)
 PY
 (cd "$SRC" && xcodegen generate --quiet)
@@ -35,18 +35,101 @@ for line in sys.stdin:
 ' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
+
+# ---------- shared: Developer ID identity, Apple's permission slip, signing ----------
+# Willy, 5 Dec 2026 (option A): the Mac edition keeps the sign-in in the Mac's keychain,
+# which needs Apple's permission slip (a "Developer ID" provisioning profile). The profile
+# is made with ATE's Apple key (this repository's ASC_KEY_*), the same key ATE's Mac
+# build uses. Keys and certificate are never printed, logged or uploaded.
+APP_ID="io.github.willyros01.console"
+need_secrets() {
+  for v in MAC_DEVELOPER_ID_SIGNING ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+    [ -n "${!v:-}" ] || { echo "RESULT: not started — the secret $v is not set in this repository."; exit 1; }
+  done
+}
+import_identity() {   # sets KEYCHAIN, IDENTITY
+  KEY_DIR="$TMP/keys"; mkdir -p "$KEY_DIR"; chmod 700 "$KEY_DIR"; export KEY_DIR
+  node --input-type=module <<'JS'
+import {writeFileSync} from 'node:fs';
+let m;try{m=JSON.parse(process.env.MAC_DEVELOPER_ID_SIGNING)}catch{throw Error('Mac signing package could not be parsed')}
+if(typeof m?.p12!=='string'||typeof m?.password!=='string'||m.password.length<20)throw Error('Invalid Mac signing package');
+writeFileSync(process.env.KEY_DIR+'/certificate.p12',Buffer.from(m.p12,'base64'),{mode:0o600});
+writeFileSync(process.env.KEY_DIR+'/password',m.password,{mode:0o600});
+JS
+  local kpw; kpw=$(openssl rand -hex 32)
+  KEYCHAIN="$KEY_DIR/signing.keychain-db"
+  security create-keychain -p "$kpw" "$KEYCHAIN" >/dev/null
+  security unlock-keychain -p "$kpw" "$KEYCHAIN"
+  security set-keychain-settings -lut 7200 "$KEYCHAIN"
+  security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+  ( umask 077
+    openssl pkcs12 -in "$KEY_DIR/certificate.p12" -passin "file:$KEY_DIR/password" -nodes -out "$KEY_DIR/identity.pem" 2> "$KEY_DIR/p12.log" \
+      || { echo "RESULT: the Mac signing package cannot be opened with its password"; exit 1; }
+    openssl pkcs12 -export -in "$KEY_DIR/identity.pem" -out "$KEY_DIR/keychain-compatible.p12" \
+      -passout "file:$KEY_DIR/password" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
+    openssl x509 -in "$KEY_DIR/identity.pem" -noout -serial | cut -d= -f2 > "$KEY_DIR/serial"
+    rm -f "$KEY_DIR/identity.pem" )
+  security import "$KEY_DIR/keychain-compatible.p12" -k "$KEYCHAIN" -P "$(cat "$KEY_DIR/password")" -T /usr/bin/codesign >/dev/null
+  curl --max-time 60 -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$KEY_DIR/intermediate.cer"
+  security import "$KEY_DIR/intermediate.cer" -k "$KEYCHAIN" >/dev/null
+  security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kpw" "$KEYCHAIN" >/dev/null
+  IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application:.*\(VXMLKHF72B\)/ {print $2}')
+  [ -n "$IDENTITY" ] && [ "$(printf '%s\n' "$IDENTITY" | wc -l | tr -d ' ')" = 1 ] || { echo "RESULT: no single Developer ID identity found"; exit 1; }
+  echo "  Done: your Developer ID certificate is ready for signing."
+}
+get_profile() {   # Apple's permission slip -> $TMP/embedded.provisionprofile
+  printf '%s' "$ASC_KEY_P8" > "$KEY_DIR/AuthKey.p8"; chmod 600 "$KEY_DIR/AuthKey.p8"
+  SERIAL=$(cat "$KEY_DIR/serial") OUT="$TMP/embedded.provisionprofile" node --input-type=module <<'JS'
+import crypto from 'node:crypto'; import {readFileSync, writeFileSync} from 'node:fs';
+const b64=(x)=>Buffer.from(x).toString('base64url'); const t=Math.floor(Date.now()/1000);
+const head=b64(JSON.stringify({alg:'ES256',kid:process.env.ASC_KEY_ID.trim(),typ:'JWT'}));
+const body=b64(JSON.stringify({iss:process.env.ASC_ISSUER_ID.trim(),iat:t,exp:t+900,aud:'appstoreconnect-v1'}));
+const sig=crypto.sign('sha256',Buffer.from(head+'.'+body),{key:readFileSync(process.env.KEY_DIR+'/AuthKey.p8','utf8'),dsaEncoding:'ieee-p1363'});
+const jwt=head+'.'+body+'.'+b64(sig); const API='https://api.appstoreconnect.apple.com/v1';
+async function call(method, path, data){
+  const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:data?JSON.stringify(data):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=(j.errors||[]).map(x=>x.detail||x.title).join('; ');throw Error('Apple refused '+method+' '+path.split('?')[0]+' ('+r.status+'): '+e);}
+  return j;
+}
+const APP='io.github.willyros01.console', NAME='Console Mac Developer ID';
+const bid=(await call('GET','/bundleIds?filter[identifier]='+APP+'&limit=20')).data.find(b=>b.attributes.identifier===APP);
+if(!bid) throw Error('Apple has no app ID '+APP);
+console.log('  Found the Console app ID at Apple ('+APP+').');
+const serial=process.env.SERIAL.toUpperCase().replace(/^0+/,'');
+const certs=(await call('GET','/certificates?limit=200')).data.filter(c=>/DEVELOPER_ID_APPLICATION/.test(c.attributes.certificateType));
+const cert=certs.find(c=>String(c.attributes.serialNumber).toUpperCase().replace(/^0+/,'')===serial);
+if(!cert) throw Error('Apple does not list the Developer ID certificate used for signing');
+console.log('  Found your Developer ID certificate at Apple.');
+let prof=(await call('GET','/profiles?filter[name]='+encodeURIComponent(NAME)+'&limit=20')).data
+  .find(p=>p.attributes.profileState==='ACTIVE'&&p.attributes.profileType==='MAC_CATALYST_APP_DIRECT');
+if(prof){console.log('  Reusing the existing permission slip ('+NAME+').');}
+else{
+  prof=(await call('POST','/profiles',{data:{type:'profiles',attributes:{name:NAME,profileType:'MAC_CATALYST_APP_DIRECT'},
+    relationships:{bundleId:{data:{type:'bundleIds',id:bid.id}},certificates:{data:[{type:'certificates',id:cert.id}]}}}})).data;
+  console.log('  Apple issued a new permission slip ('+NAME+').');
+}
+writeFileSync(process.env.OUT,Buffer.from(prof.attributes.profileContent,'base64'));
+JS
+  rm -f "$KEY_DIR/AuthKey.p8"
+  [ -s "$TMP/embedded.provisionprofile" ] || { echo "RESULT: no permission slip from Apple"; exit 1; }
+}
+sign_app() {   # $1 = Console.app: Developer ID + permission slip + keychain permission
+  cp "$TMP/embedded.provisionprofile" "$1/Contents/embedded.provisionprofile"
+  /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $APPLE_TEAM_ID.$APP_ID" \
+    -c "Add :com.apple.developer.team-identifier string $APPLE_TEAM_ID" \
+    -c "Add :keychain-access-groups array" -c "Add :keychain-access-groups:0 string $APPLE_TEAM_ID.$APP_ID" \
+    -c "Add :com.apple.security.network.client bool true" "$TMP/ent.plist" >/dev/null
+  codesign --force --deep --sign "$IDENTITY" --keychain "$KEYCHAIN" --timestamp --options runtime --entitlements "$TMP/ent.plist" "$1"
+  codesign --verify --deep --strict "$1"
+  rm -f "$TMP/ent.plist"
+}
+
 if [ "$MODE" = test ]; then
-  echo "--- 2. Prepare the test Mac like a logged-in Mac (an unlocked keychain for the sign-in)"
-  # On GitHub's Mac nobody is logged in at the screen, so its own keychain is locked and the
-  # Console cannot keep the sign-in (5 Dec 2026). On Willy's Mac it is unlocked while he is
-  # logged in; this gives the test Mac the same.
-  TEST_KC="$TMP/test.keychain-db"; TEST_KC_PW=$(openssl rand -hex 16)
-  security create-keychain -p "$TEST_KC_PW" "$TEST_KC"
-  security unlock-keychain -p "$TEST_KC_PW" "$TEST_KC"
-  security set-keychain-settings "$TEST_KC"                     # no auto-lock during the tests
-  security list-keychains -d user -s "$TEST_KC" $(security list-keychains -d user | tr -d '"')
-  security default-keychain -d user -s "$TEST_KC"
-  echo "  Done: an unlocked keychain is the default."
+  need_secrets
+  echo "--- 2. Get your Developer ID certificate and Apple's permission slip (keeps the sign-in on the Mac)"
+  import_identity
+  get_profile
 
   echo "--- 3. Build the Console for the Mac tests (about 5 minutes; a line every minute)"
   ( while sleep 60; do echo "  $(TZ=America/Toronto date +%-I:%M) — still building the Console for the tests"; done ) & BEAT=$!
@@ -54,7 +137,10 @@ if [ "$MODE" = test ]; then
     CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
     > "$TMP/build-for-testing.log" 2>&1 || { kill $BEAT 2>/dev/null; tail -n 60 "$TMP/build-for-testing.log"; echo "RESULT: the Console did not build for the Mac tests"; exit 1; }
   kill $BEAT 2>/dev/null || true
-  echo "  Done: the Console is built for the tests."
+  TEST_APP=$(find "$TMP/dd/Build/Products" -maxdepth 2 -name "Console.app" -path "*maccatalyst*" | head -1)
+  [ -d "$TEST_APP" ] || { echo "RESULT: the Console built for the tests was not found"; exit 1; }
+  sign_app "$TEST_APP"
+  echo "  Done: the Console is built for the tests and signed like the real one (so its keychain works)."
 
   echo "--- 4. Mac tests (Console $VERSION): each step and result is shown as it happens"
   LOG="$TMP/test.log"; : > "$LOG"
@@ -99,9 +185,7 @@ for line in sys.stdin:
 fi
 
 # ---- build: universal, unsigned first, then Developer ID signed like ATE ----
-for v in MAC_DEVELOPER_ID_SIGNING ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
-  [ -n "${!v:-}" ] || { echo "RESULT: not started — the secret $v is not set in this repository."; exit 1; }
-done
+need_secrets
 echo "--- 1. Build the universal Mac app (Console $VERSION, build $RUN_NUMBER)"
 xcodebuild build "${MAC[@]}" -configuration Release -destination "generic/platform=macOS,variant=Mac Catalyst" \
   -derivedDataPath "$TMP/dd" ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
@@ -112,48 +196,19 @@ APP=$(find "$TMP/dd/Build/Products" -maxdepth 2 -name "Console.app" -path "*macc
 lipo -archs "$APP/Contents/MacOS/Console" | tee "$TMP/archs.txt"
 grep -q arm64 "$TMP/archs.txt" && grep -q x86_64 "$TMP/archs.txt" || { echo "RESULT: the app is not universal"; exit 1; }
 
-echo "--- 2. Sign with the Developer ID certificate"
-KEY_DIR="$TMP/keys"; mkdir -p "$KEY_DIR"; chmod 700 "$KEY_DIR"
-export KEY_DIR
-node --input-type=module <<'JS'
-import {writeFileSync} from 'node:fs';
-let m;try{m=JSON.parse(process.env.MAC_DEVELOPER_ID_SIGNING)}catch{throw Error('Mac signing package could not be parsed')}
-if(typeof m?.p12!=='string'||typeof m?.password!=='string'||m.password.length<20)throw Error('Invalid Mac signing package');
-writeFileSync(process.env.KEY_DIR+'/certificate.p12',Buffer.from(m.p12,'base64'),{mode:0o600});
-writeFileSync(process.env.KEY_DIR+'/password',m.password,{mode:0o600});
-JS
-KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
-KEYCHAIN="$KEY_DIR/signing.keychain-db"
-CERT_PASSWORD=$(cat "$KEY_DIR/password")
-security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
-security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
-security set-keychain-settings -lut 3600 "$KEYCHAIN"
-security list-keychains -d user -s "$KEYCHAIN"
-umask 077
-openssl pkcs12 -in "$KEY_DIR/certificate.p12" -passin "file:$KEY_DIR/password" -nodes -out "$KEY_DIR/identity.pem" 2> "$KEY_DIR/p12.log" \
-  || { echo "RESULT: the Mac signing package cannot be opened with its password"; exit 1; }
-openssl pkcs12 -export -in "$KEY_DIR/identity.pem" -out "$KEY_DIR/keychain-compatible.p12" \
-  -passout "file:$KEY_DIR/password" -keypbe PBE-SHA1-3DES -certpbe PBE-SHA1-3DES -macalg sha1
-rm -f "$KEY_DIR/identity.pem"
-security import "$KEY_DIR/keychain-compatible.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign >/dev/null
-curl --max-time 60 -fsSL https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer -o "$KEY_DIR/intermediate.cer"
-security import "$KEY_DIR/intermediate.cer" -k "$KEYCHAIN" >/dev/null
-security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
-IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN" | awk '/Developer ID Application:.*\(VXMLKHF72B\)/ {print $2}')
-[ -n "$IDENTITY" ] && [ "$(printf '%s\n' "$IDENTITY" | wc -l | tr -d ' ')" = 1 ] || { echo "RESULT: no single Developer ID identity found"; exit 1; }
+echo "--- 2. Sign with your Developer ID certificate and Apple's permission slip"
+import_identity
+get_profile
 SIGNED="$TMP/export/Console.app"; mkdir -p "$TMP/export"
 ditto "$APP" "$SIGNED"
-# Network access only; the Mac's own keychain needs no extra permission.
-/usr/libexec/PlistBuddy -c "Add :com.apple.security.network.client bool true" "$TMP/ent.plist" >/dev/null
-codesign --force --deep --sign "$IDENTITY" --keychain "$KEYCHAIN" --timestamp --options runtime --entitlements "$TMP/ent.plist" "$SIGNED"
-codesign --verify --deep --strict "$SIGNED"
+sign_app "$SIGNED"
 codesign -d --verbose=4 "$SIGNED" 2> "$TMP/signature.txt"
 grep -q 'Authority=Developer ID Application:' "$TMP/signature.txt" && grep -q "TeamIdentifier=$APPLE_TEAM_ID" "$TMP/signature.txt" \
   || { echo "RESULT: Developer ID signature check failed"; exit 1; }
-unset CERT_PASSWORD KEYCHAIN_PASSWORD
+echo "  Done: signed."
 
 echo "--- 3. Apple's check (notarization) and stapling"
-printf '%s' "$ASC_KEY_P8" > "$KEY_DIR/AuthKey.p8"
+printf '%s' "$ASC_KEY_P8" > "$KEY_DIR/AuthKey.p8"; chmod 600 "$KEY_DIR/AuthKey.p8"
 mkdir -p console-mac-out
 ZIP="console-mac-out/Console-$VERSION-mac.zip"
 ditto -c -k --keepParent "$SIGNED" "$TMP/notarize.zip"
