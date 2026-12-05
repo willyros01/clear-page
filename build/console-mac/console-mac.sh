@@ -11,6 +11,7 @@ command -v xcodegen >/dev/null || brew install xcodegen >/dev/null
 VERSION=$(tr -d '[:space:]' < "$SRC/VERSION")
 # The Mac edition is switched on only in this Mac build's own copy of the project,
 # so the iPhone and iPad build (Marker repo) is not affected in any way.
+echo "--- 1. Prepare the Console project for the Mac (Console $VERSION)"
 python3 - "$SRC/project.yml" <<'PY'
 import sys
 p = sys.argv[1]; s = open(p).read()
@@ -28,29 +29,73 @@ import re, sys
 names = {"test1": "A wrong password is refused with a plain message",
          "test10": "App launcher: opens an app by its app ID, falls back to the address, says plainly when it cannot"}
 for line in sys.stdin:
-    m = re.search(r"Test Case .*\.(test\d+)_\w+\]. (passed|failed)", line)
+    m = re.search(r"Test Case .*[ .](test\d+)_\w+\]. (passed|failed)", line)
     if m:
         print(("PASS" if m.group(2) == "passed" else "FAIL") + " — Mac: " + names.get(m.group(1), m.group(1)))
 ' | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
 if [ "$MODE" = test ]; then
-  echo "--- Mac tests (Console $VERSION)"
-  rc=0
-  xcodebuild test "${MAC[@]}" -destination "platform=macOS,variant=Mac Catalyst" \
+  echo "--- 2. Prepare the test Mac like a logged-in Mac (an unlocked keychain for the sign-in)"
+  # On GitHub's Mac nobody is logged in at the screen, so its own keychain is locked and the
+  # Console cannot keep the sign-in (5 Dec 2026). On Willy's Mac it is unlocked while he is
+  # logged in; this gives the test Mac the same.
+  TEST_KC="$TMP/test.keychain-db"; TEST_KC_PW=$(openssl rand -hex 16)
+  security create-keychain -p "$TEST_KC_PW" "$TEST_KC"
+  security unlock-keychain -p "$TEST_KC_PW" "$TEST_KC"
+  security set-keychain-settings "$TEST_KC"                     # no auto-lock during the tests
+  security list-keychains -d user -s "$TEST_KC" $(security list-keychains -d user | tr -d '"')
+  security default-keychain -d user -s "$TEST_KC"
+  echo "  Done: an unlocked keychain is the default."
+
+  echo "--- 3. Build the Console for the Mac tests (about 5 minutes; a line every minute)"
+  ( while sleep 60; do echo "  $(TZ=America/Toronto date +%-I:%M) — still building the Console for the tests"; done ) & BEAT=$!
+  xcodebuild build-for-testing "${MAC[@]}" -destination "platform=macOS,variant=Mac Catalyst" -derivedDataPath "$TMP/dd" \
+    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
+    > "$TMP/build-for-testing.log" 2>&1 || { kill $BEAT 2>/dev/null; tail -n 60 "$TMP/build-for-testing.log"; echo "RESULT: the Console did not build for the Mac tests"; exit 1; }
+  kill $BEAT 2>/dev/null || true
+  echo "  Done: the Console is built for the tests."
+
+  echo "--- 4. Mac tests (Console $VERSION): each step and result is shown as it happens"
+  LOG="$TMP/test.log"; : > "$LOG"
+  xcodebuild test-without-building "${MAC[@]}" -destination "platform=macOS,variant=Mac Catalyst" -derivedDataPath "$TMP/dd" \
     -only-testing:ConsoleUITests/ConsoleUITests/test1_WrongPasswordIsRefusedWithAPlainMessage \
     -only-testing:ConsoleUITests/ConsoleUITests/test10_AppLauncherOpensAppsByIDWithTheAddressAsBackupAndCanBeHidden \
-    CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="-" DEVELOPMENT_TEAM="" PROVISIONING_PROFILE_SPECIFIER="" \
-    -resultBundlePath "$TMP/tests.xcresult" > "$TMP/test.log" 2>&1 || rc=$?
-  words < "$TMP/test.log"
+    -resultBundlePath "$TMP/tests.xcresult" > "$LOG" 2>&1 & PID=$!
+  shown=0; still=0; size=0; tick=0
+  while kill -0 "$PID" 2>/dev/null; do
+    sleep 10; tick=$((tick + 10))
+    # New plain-words lines from the tests: their steps, and each test's result
+    n=$(grep -cE "^STEP: |Test Case .*(started|passed|failed)" "$LOG" 2>/dev/null || true); n=${n:-0}
+    if [ "$n" -gt "$shown" ]; then
+      grep -E "^STEP: |Test Case .*(started|passed|failed)" "$LOG" | sed -n "$((shown + 1)),${n}p" | python3 -c '
+import re, sys
+names = {"test1": "Test 1 of 2: a wrong password is refused with a plain message",
+         "test10": "Test 2 of 2: the app launcher (open by app ID, address as backup, plain message)"}
+for line in sys.stdin:
+    line = line.rstrip()
+    if line.startswith("STEP: "): print("    • " + line[6:]); continue
+    m = re.search(r"[ .](test\d+)_\w+\]. (started|passed|failed)", line)
+    if m:
+        name = names.get(m.group(1), m.group(1))
+        print({"started": "  ▶ " + name, "passed": "  PASS — " + name, "failed": "  FAIL — " + name}[m.group(2)])
+'
+      shown=$n
+    elif [ $((tick % 60)) = 0 ]; then
+      echo "  $(TZ=America/Toronto date +%-I:%M) — Mac tests running"
+    fi
+    now=$(wc -c < "$LOG"); if [ "$now" = "$size" ]; then still=$((still + 10)); else still=0; size=$now; fi
+    if [ "$still" -ge 600 ]; then kill "$PID" 2>/dev/null || true; echo "RESULT: the Mac tests froze (no movement for 10 minutes)"; exit 1; fi
+  done
+  rc=0; wait "$PID" || rc=$?
+  words < "$LOG" >/dev/null   # plain results on the run's summary page
   if [ "$rc" != 0 ]; then
-    grep -E "error:|XCTAssert|: error" "$TMP/test.log" | tail -n 30 || true
-    echo "--- the steps just before the failure:"
-    grep -E " t = " "$TMP/test.log" | grep -vE "SafariPlatform|to idle|snapshot|Get all elements" | tail -n 40 || true
-    mkdir -p console-mac-out && cp "$TMP/test.log" console-mac-out/mac-test.log || true
+    echo "--- What went wrong, in the test's own words:"
+    grep -E "XCTAssert|failed - " "$LOG" | sed -E 's/.*(failed - |XCTAssert[A-Za-z]* failed[^-]*- )//' | head -n 5 || true
+    mkdir -p console-mac-out && cp "$LOG" console-mac-out/mac-test.log || true
     echo "RESULT: the Mac tests FAILED — nothing will be built"; exit 1
   fi
-  echo "RESULT: PASS — Mac tests"; exit 0
+  echo "RESULT: PASS — all Mac tests"; exit 0
 fi
 
 # ---- build: universal, unsigned first, then Developer ID signed like ATE ----
