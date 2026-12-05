@@ -33,6 +33,14 @@ jobs:
           xcode-version: latest-stable
       - name: Console tests on the Mac (sign-in and the app launcher)
         run: bash build/console-mac/console-mac.sh test
+      - name: Keep the Mac test log (only when something failed)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-mac-test-log
+          path: console-mac-out/mac-test.log
+          retention-days: 7
+          if-no-files-found: ignore
 
   build:
     name: build (Mac universal)

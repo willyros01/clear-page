@@ -45,7 +45,9 @@ if [ "$MODE" = test ]; then
   words < "$TMP/test.log"
   if [ "$rc" != 0 ]; then
     grep -E "error:|XCTAssert|: error" "$TMP/test.log" | tail -n 30 || true
-    tail -n 40 "$TMP/test.log"
+    echo "--- the steps just before the failure:"
+    grep -E " t = " "$TMP/test.log" | grep -vE "SafariPlatform|to idle|snapshot|Get all elements" | tail -n 40 || true
+    mkdir -p console-mac-out && cp "$TMP/test.log" console-mac-out/mac-test.log || true
     echo "RESULT: the Mac tests FAILED — nothing will be built"; exit 1
   fi
   echo "RESULT: PASS — Mac tests"; exit 0
