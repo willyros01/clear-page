@@ -177,7 +177,8 @@ for line in sys.stdin:
   words < "$LOG" >/dev/null   # plain results on the run's summary page
   if [ "$rc" != 0 ]; then
     echo "--- What went wrong, in the test's own words:"
-    grep -E "XCTAssert|failed - " "$LOG" | sed -E 's/.*(failed - |XCTAssert[A-Za-z]* failed[^-]*- )//' | head -n 5 || true
+    # Every failure line, without the file path and test name: e.g. "Failed to tap ... No matches found"
+    grep -E "\.swift:[0-9]+: error: " "$LOG" | sed -E 's/^.*\] : //; s/^XCTAssert[A-Za-z]* failed - //; s/^failed - //' | head -n 5 || true
     mkdir -p console-mac-out && cp "$LOG" console-mac-out/mac-test.log || true
     echo "RESULT: the Mac tests FAILED — nothing will be built"; exit 1
   fi
