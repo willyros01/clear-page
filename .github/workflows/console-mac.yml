@@ -1,0 +1,65 @@
+name: Console app for the Mac (universal, Developer ID)
+
+# Willy, 5 Dec 2026: the Mac edition of his owner Console (repo willyros01/console),
+# built and signed the same way as ATE's universal Mac version, because the
+# Developer ID signing certificate is kept in this repository. It does not touch
+# ATE: separate workflow, separate script, nothing of ATE is built or changed.
+# 1. Mac tests: sign-in and the app launcher, run on a real Mac.
+# 2. Only if they pass: universal (Apple chip + Intel) app, Developer ID signed,
+#    notarized by Apple and stapled; kept as an artifact for the Cuberoot site.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: console-mac
+  cancel-in-progress: false
+
+jobs:
+  mac-tests:
+    name: tests (Mac)
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: willyros01/console
+          path: console-src
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Console tests on the Mac (sign-in and the app launcher)
+        run: bash build/console-mac/console-mac.sh test
+
+  build:
+    name: build (Mac universal)
+    needs: mac-tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: willyros01/console
+          path: console-src
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Build, sign (Developer ID), notarize and staple
+        env:
+          MAC_DEVELOPER_ID_SIGNING: ${{ secrets.MAC_DEVELOPER_ID_SIGNING }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: bash build/console-mac/console-mac.sh build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: console-mac
+          path: console-mac-out/*
+          retention-days: 30
+          if-no-files-found: error
