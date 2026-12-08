@@ -1,0 +1,30 @@
+name: Transfer authorized TD signing secrets
+on:
+  push:
+    branches: [td-signing-transfer]
+    paths: ['.github/workflows/td-signing-transfer.yml']
+permissions: {}
+jobs:
+  transfer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.TD_SIGNING_TRANSFER }}
+      MAC_DEVELOPER_ID_SIGNING: ${{ secrets.MAC_DEVELOPER_ID_SIGNING }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Transfer only authorized Apple signing secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in GH_TOKEN MAC_DEVELOPER_ID_SIGNING ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [[ -z "${!name}" ]]; then echo "::error::Missing $name"; exit 1; fi
+          done
+          for name in MAC_DEVELOPER_ID_SIGNING ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            printf '%s' "${!name}" | gh secret set "$name" --repo willyros01/transport-desk
+            echo "Transferred $name"
+          done
+          echo 'PASS: credentials transferred via GitHub encrypted secret API.'
