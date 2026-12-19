@@ -226,22 +226,15 @@ jobs:
           if ($app.ExitCode -ne 0 -or $report -notmatch 'Managed Windows compiler detected after app startup' -or $report -notmatch 'Native Clang diagnostic maps') { throw 'Native editor or managed compiler detection failed' }
       - name: Build Windows installer without verification controls
         run: npm run tauri -- build --target x86_64-pc-windows-msvc --bundles nsis
-      - name: Install and launch the exact distributable
+      - name: Verify clean install and repaired Windows shortcuts
         shell: pwsh
+        timeout-minutes: 8
         run: |
           $ErrorActionPreference='Stop'
           $setup=@(Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe)
           if ($setup.Count -ne 1) { throw 'Expected one installer' }
-          $destination=Join-Path $env:RUNNER_TEMP 'ATE-installed'
-          $process=Start-Process $setup[0].FullName -ArgumentList @('/S',"/D=$destination") -Wait -PassThru
-          if ($process.ExitCode -ne 0) { throw 'Installation failed' }
-          $exe=Join-Path $destination 'ATE.exe'
-          if (!(Test-Path $exe)) { $exe=Join-Path $destination 'ate-desktop.exe' }
-          $app=Start-Process $exe -PassThru
-          Start-Sleep -Seconds 8
-          if ($app.HasExited) { throw 'Installed app exited unexpectedly' }
-          Stop-Process -Id $app.Id
-          'PASS: exact Windows installer installed and app launched; physical acceptance pending' | Add-Content "$env:RUNNER_TEMP/compiler-setup-evidence.txt"
+          ./tests/windows-shortcuts.ps1 -Installer $setup[0].FullName |
+            Tee-Object -FilePath "$env:RUNNER_TEMP/windows-shortcuts.txt"
       - name: Require the latest tested source
         shell: bash
         run: |
@@ -270,6 +263,7 @@ jobs:
             ${{ runner.temp }}/compiler-setup-evidence.txt
             ${{ runner.temp }}/compiler-status.txt
             ${{ runner.temp }}/windows-native.txt
+            ${{ runner.temp }}/windows-shortcuts.txt
   report:
     if: ${{ always() && needs.browser.result == 'success' && needs.windows.result == 'success' && needs.mac-release.result == 'success' && needs.android.result == 'success' }}
     needs:

@@ -3,6 +3,7 @@
 ## 0.8.10 (34)
 
 - Added offline C++ structural checks and whole-document formatting with four-space indentation and Undo. C retains its existing checker and existing `.c`/`.h` defaults.
+- Windows installer repairs stale ATE shortcuts on the Desktop and in the Start menu during an update.
 
 ## 0.8.9 (33) — vi works like real vim
 - vi is now checked against real vim 9.1 (no vimrc) in every build: 208 commands, same keys on the same file, same text and cursor (Chrome and Safari's engine). 205 match; the 3 known differences all come from vim counting x on an empty line as an undo step.
