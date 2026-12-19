@@ -20,7 +20,7 @@ concurrency:
   group: ate-coordinated-release
   cancel-in-progress: false
 env:
-  ATE_BUILD_NUMBER: "33"
+  ATE_BUILD_NUMBER: "34"
 jobs:
   browser:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[all-platforms]')
@@ -38,6 +38,7 @@ jobs:
       - run: sudo find /etc/apt/sources.list.d -iname '*microsoft*' -print -delete || true
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser
+      - run: node tests/browser/cpp-tools.mjs
       - run: node build/stage-web.mjs
       - uses: actions/upload-artifact@v4
         with:

@@ -14,10 +14,10 @@ export function createCheckRunner({workerFactory,nativeCheck,keepIdleWorker=fals
   return new Promise(resolve=>{
    pending=resolve;
    const finish=result=>{if(id!==sequence)return;clearTimeout(timer);worker?.terminate();worker=null;pending=null;resolve(result)};
-   const timedOut=()=>finish({status:'skipped',diagnostics:[],message:'Syntax checking timed out. Simplify the document or check again.'});
+   const timedOut=()=>finish({status:'skipped',diagnostics:[],message:request.operation==='format'?'C++ formatting timed out. Your text is unchanged.':'Syntax checking timed out. Simplify the document or check again.'});
    try{
     worker=workerFactory();
-    worker.onmessage=({data})=>{if(id!==sequence)return;if(data.ready){clearTimeout(timer);timer=setTimeout(timedOut,timeoutMs)}else if(data.id===id)finish(data.result)};
+    worker.onmessage=({data})=>{if(id!==sequence)return;if(data.ready){clearTimeout(timer);timer=setTimeout(timedOut,request.operation==='format'||request.language==='cpp'?bootstrapTimeoutMs:timeoutMs)}else if(data.id===id)finish(data.result)};
     worker.onerror=event=>{event.preventDefault?.();finish({status:'unavailable',diagnostics:[],message:'Syntax checker could not start. Editing and saving still work.'})};
     timer=setTimeout(timedOut,bootstrapTimeoutMs);
     worker.postMessage({id,request});

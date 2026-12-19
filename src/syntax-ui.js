@@ -3,7 +3,7 @@ import {createCheckRunner} from './check-runner.js';
 import {checkableLanguages,MAX_CHECK_LENGTH} from './syntax-common.js';
 import {languageLabels} from './languages.js';
 
-export function setupSyntax({editor,getDocument,nativeCheck,chooseCompiler,chooseProject,compilerSetupInfo,installCCompiler,cancelCompilerSetup,desktop,isSandboxed=null,keepIdleWorker=false,isEnabled=()=>true}) {
+export function setupSyntax({editor,notice,getDocument,nativeCheck,chooseCompiler,chooseProject,compilerSetupInfo,installCCompiler,cancelCompilerSetup,desktop,isSandboxed=null,keepIdleWorker=false,isEnabled=()=>true}) {
  const $=id=>document.getElementById(id),settingsKey='ate-syntax-preferences-v1';
  // Clang runs only in desktop builds that may start other programs (not the Mac App Store sandbox).
  let clang=desktop;
@@ -53,7 +53,25 @@ export function setupSyntax({editor,getDocument,nativeCheck,chooseCompiler,choos
   try {const result=await runner.run(request);if(current===revision&&result.status!=='cancelled')render(result)}
   catch{if(current===revision)render({status:'unavailable',message:'The syntax check could not complete. Editing and saving still work.'})}
  }
+ async function formatCpp() {
+  const request={...getDocument(),operation:'format'};
+  if(!isEnabled()||request.language!=='cpp')return;
+  $('menu').close();editor.focus();
+  if(!request.text.trim()){notice('There is no C++ code to format.');return;}
+  clearTimeout(timer);
+  const current=++revision;
+  notice('Formatting C++…');
+  try{
+   const result=await runner.run(request);
+   if(current!==revision||!isEnabled()||result.status==='cancelled')return;
+   if(result.status!=='formatted'){notice(result.message);return;}
+   if(request.text===result.text){notice('C++ is already formatted.');return;}
+   editor.replace(result.text);notice('C++ formatted. Undo to restore the previous text.');
+  }catch{if(current===revision)notice('C++ formatting could not complete. Your text is unchanged.');}
+  finally{if(current===revision&&$('autoCheck').checked)timer=setTimeout(check,700);}
+ }
  function changed() {
+  $('formatCpp').hidden=getDocument().language!=='cpp';
   revision++;if(getDocument().text)runner.cancel();else runner.dispose();clearTimeout(timer);render({status:'pending'});
   if(!isEnabled()){runner.dispose();return}
   if($('autoCheck').checked&&checkableLanguages.has(getDocument().language))timer=setTimeout(check,700);
@@ -61,6 +79,7 @@ export function setupSyntax({editor,getDocument,nativeCheck,chooseCompiler,choos
  function saveSettings(){try{localStorage.setItem(settingsKey,JSON.stringify({automatic:$('autoCheck').checked,cChecker:clang?$('cChecker').value:'basic',standard:$('cStandard').value,includes:$('cIncludes').value,defines:$('cDefines').value}))}catch{}changed()}
  $('cChecker').onchange=()=>{updateMode();compilerInstall.refresh();saveSettings()};
  for(const id of ['autoCheck','cStandard','cIncludes','cDefines'])$(id).onchange=saveSettings;
+ $('formatCpp').onclick=formatCpp;
  $('checkSyntax').onclick=()=>{$('menu').close();if(!$('syntaxDialog').open)$('syntaxDialog').showModal();check()};
  $('syntaxStatus').onclick=()=>{if(!$('syntaxDialog').open)$('syntaxDialog').showModal()};
  $('checkAgain').onclick=check;

@@ -2,6 +2,10 @@
 
 Work in small, reviewable steps. Keep one shared editor for all platforms.
 
+## 0.8.10 (34) — C++
+
+C++ uses a bundled structural parser and clang-format in the shared editor worker. The Advanced menu exposes both actions without requiring a compiler or a network connection.
+
 ## 0.8.9 (33) — vi like real vim
 vi is compared with real vim 9.1 in every build (208 commands); fixes for search, undo, deletes, :m/:t/:co/:&/:</:> and plain vim settings.
 

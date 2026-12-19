@@ -130,6 +130,21 @@
   await until(()=>$('syntaxSummary').textContent.includes('no syntax errors'));
   assert($('syntaxDetails').textContent.includes('Headers, macros, types and C-standard conformance are not checked'),'Basic mode discloses header limitations');
   $('closeSyntax').click();
+  const source='int twice(int n){\nreturn n+n;\n}';
+  await open(source.replace('n+n;','n+n'),'invalid.cpp');
+  assert($('language').value==='cpp','Native C++ file detection');
+  $('checkSyntax').click();
+  await until(()=>$('syntaxIssues').children.length>0,'Native C++ checker reports an error');
+  assert($('syntaxDetails').textContent.includes('Basic C++ syntax check'),'Native C++ grammar is bundled');
+  $('closeSyntax').click();
+
+  await open(source,'valid.cc');
+  $('checkSyntax').click();
+  await until(()=>$('syntaxSummary').textContent.includes('C++: no syntax errors'),'Native C++ accepts valid code');
+  $('closeSyntax').click();
+  $('menuButton').click();
+  $('formatCpp').click();
+  await until(()=>text()==='int twice(int n) {\n    return n + n;\n}','Native C++ formatter applies four-space indentation');
   assert(await nativeCRequests()===0,'Basic C checks do not invoke a native compiler');
   const sandboxed=await window.__TAURI_INTERNALS__.invoke('app_sandboxed');
   if(sandboxed){

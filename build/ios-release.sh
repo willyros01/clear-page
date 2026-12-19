@@ -56,7 +56,7 @@ assert info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName']=='AppIco
 assert (app/'Assets.car').is_file()
 assert (app/'public/index.html').is_file()
 import hashlib
-for asset in ['app.js','syntax-worker.js','tree-sitter-c.wasm','tree-sitter-bash.wasm','web-tree-sitter.wasm','ruff_wasm_bg.wasm','THIRD-PARTY-NOTICES.txt']:
+for asset in ['app.js','syntax-worker.js','tree-sitter-c.wasm','tree-sitter-bash.wasm','tree-sitter-cpp.wasm','clang-format.wasm','web-tree-sitter.wasm','ruff_wasm_bg.wasm','THIRD-PARTY-NOTICES.txt']:
  actual=app/'public'/asset;expected=pathlib.Path('dist')/asset
  assert actual.is_file(), 'Missing bundled checker asset: '+asset
  assert hashlib.sha256(actual.read_bytes()).digest()==hashlib.sha256(expected.read_bytes()).digest(), 'Archive asset mismatch: '+asset

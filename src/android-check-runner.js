@@ -2,6 +2,7 @@
 // Keep two isolated engines alive: Ruff/Python and the ordinary/C worker.
 // Only the latest queued request is retained; stale results never reach the UI.
 export function createAndroidCheckRunner({workerFactory,timeoutMs=8000,bootstrapTimeoutMs=30000}){
+ const engineKey=request=>request.operation==='format'?'cpp-format':request.language;
  const slots=[{worker:null,current:null,queued:null,timer:null,ready:new Set()},{worker:null,current:null,queued:null,timer:null,ready:new Set()}];
  let sequence=0,pending=null;
  const cancel=()=>{
@@ -11,7 +12,7 @@ export function createAndroidCheckRunner({workerFactory,timeoutMs=8000,bootstrap
  function finish(slot,result,failed=false){
   clearTimeout(slot.timer);const current=slot.current;slot.current=null;
   if(failed){slot.worker?.terminate();slot.worker=null;slot.ready.clear();}
-  else if(current&&result?.status==='checked')slot.ready.add(current.request.language);
+  else if(current&&['checked','formatted'].includes(result?.status))slot.ready.add(engineKey(current.request));
   if(current&&pending?.id===current.id){const {resolve}=pending;pending=null;resolve(result);}
   start(slot);
  }
@@ -27,7 +28,8 @@ export function createAndroidCheckRunner({workerFactory,timeoutMs=8000,bootstrap
   slot.current=task;
   try{
    ensure(slot);
-   const bootstrap=['python','c'].includes(task.request.language)&&!slot.ready.has(task.request.language);
+   const engine=engineKey(task.request);
+   const bootstrap=['python','c','cpp','cpp-format'].includes(engine)&&!slot.ready.has(engine);
    slot.timer=setTimeout(()=>finish(slot,{status:'skipped',diagnostics:[],message:'Syntax checking timed out. Simplify the document or check again.'},true),bootstrap?bootstrapTimeoutMs:timeoutMs);
    slot.worker.postMessage(task);
   }catch{finish(slot,{status:'unavailable',diagnostics:[],message:'Syntax checker is unavailable on this device.'},true);}
