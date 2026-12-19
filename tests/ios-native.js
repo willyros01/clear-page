@@ -10,6 +10,14 @@ import {undo} from '@codemirror/commands';
 import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 (async()=>{
  const android=Capacitor.getPlatform()==='android';
+ let traceQueue=Promise.resolve();
+ function trace(phase){
+  if(android)return;
+  const line=new Date().toISOString()+' '+phase;
+  console.info('ATE_IOS27_DIAGNOSTIC',line);
+  traceQueue=traceQueue.then(()=>Filesystem.appendFile({path:'ate-native-progress.log',directory:Directory.Data,encoding:Encoding.UTF8,data:line+'\n'})).catch(e=>console.warn('Diagnostic file unavailable:',String(e)));
+ }
+ trace('entered verification script');
  if(!android){
   let photos=false;try{await Filesystem.stat({path:'ate-store-photos-only.json',directory:Directory.Documents});photos=true}catch{}
   if(photos){try{await captureStoreShots()}catch(e){await Filesystem.writeFile({path:'ate-store-photo-error.json',directory:Directory.Documents,encoding:Encoding.UTF8,data:JSON.stringify({error:e.message})})}return}
@@ -29,11 +37,12 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
 
  const marker='ATE_IPAD_SYNTAX_VERIFICATION_ONLY',checks=[],$=id=>document.getElementById(id);
  const wait=ms=>new Promise(r=>setTimeout(r,ms));
- const assert=(value,message)=>{if(!value)throw Error(message);checks.push(message);if(android&&checks.length%10===0)console.info('ATE_NATIVE_PROGRESS',checks.length,message)};
+ const assert=(value,message)=>{if(!value){trace('assertion failed: '+message);throw Error(message)}checks.push(message);if(checks.length%10===0){if(android)console.info('ATE_NATIVE_PROGRESS',checks.length,message);else trace('checkpoint '+checks.length+': '+message)}};
  const until=async(fn,message)=>{for(let i=0;i<450&&!fn();i++)await wait(100);assert(fn(),message)};
  let passed=false,error='';
  try{
   if(android)try{const prior=await Filesystem.readFile({path:'ate-ipad-syntax-verification.json',directory:Directory.Data,encoding:Encoding.UTF8});if(JSON.parse(prior.data).passed)return}catch{}
+  trace('waiting for editor after the native bridge checks');
   await until(()=>!!document.querySelector('.cm-content'),'iPad editor initialized');
   if($('termsDialog').open){$('termsCheck').checked=true;$('termsCheck').dispatchEvent(new Event('change'));$('acceptTerms').click();assert(!$('termsDialog').open,'Mandatory terms accepted through the real controls');}
   const content=document.querySelector('.cm-content');
@@ -199,6 +208,7 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   await open("#!/usr/bin/env bash\npython3 <<'PY'\ndef hello():\n    print('hello')\nPY\n",'embedded.sh');
   assert($('language').value==='shell','Shell header and extension override embedded Python');await check();assert($('syntaxIssues').children.length===0,'Embedded Python is not checked as Python in a shell script');$('closeSyntax').click();
   await open('#!/bin/zsh\nprint hello\n','dialect.zsh');$('checkSyntax').click();await until(()=>$('syntaxSummary').textContent.includes('unavailable'),'Unsupported shell dialect is not falsely certified');assert($('syntaxDetails').textContent.includes('dialect'),'Shell checker explains dialect limit');$('closeSyntax').click();
+  trace('starting C++ file detection, syntax and formatter');
   const source='int twice(int n){\nif(n>0){return n+n;}\nreturn 0;\n}';
   await open(source.replace('n+n;','n+n'),'invalid.cpp');
   assert($('language').value==='cpp','Native C++ file detection');
@@ -214,6 +224,7 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   $('menuButton').click();
   $('formatCpp').click();
   await until(()=>text()==='int twice(int n) {\n    if (n > 0) {\n        return n + n;\n    }\n    return 0;\n}','Native C++ formatter applies four-space indentation');
+  trace('finished C++ formatter');
   // 0.8.8: new offline checkers in the packaged worker, colour-only languages, and sandboxed Preview in the native WebView.
   for(const [name,lang,value,expect] of [['Bad.java','java','class A {\n  void f() {\n    int x = 1\n  }\n}\n',/Line 3, column 14/],['bad.xml','xml','<a>\n<b></c>\n</a>\n',/Line 2/],['bad.toml','toml','[a]\nx = 1\n[a]\n',/Line 3/],['bad.ini','ini','[s]\n[broken\n',/Line 2/]]){
    await open(value,name);assert($('language').value===lang,name+' detected as '+lang);await check();
@@ -269,14 +280,22 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   await $('projectList').querySelector('[data-project-id="'+projectId+'"]').onclick();assert($('projectHeading').textContent==='Native verification','A closed project reopens from the saved-project list');
   plus('Project root').click();
   $('projectFileName').value='recovery.c';await $('newProjectFile').onclick();assert($('name').value==='recovery.c','Recovery project tab opened: '+$('projectStatus').textContent);view.dispatch({changes:{from:0,insert:'int main(void) { return 0; }'}});assert(await $('save').onclick(),'Recovery project file saved');
-  while(tabs().length>1){const other=tabs().find(t=>t.getAttribute('aria-label')!=='recovery.c');other.click();closeCurrent();}
+  trace('closing tabs before restart');
+  for(let tries=0;tabs().length>1;tries++){
+   if(tries>=40)throw Error('Tab close loop made no progress before recovery');
+   const other=tabs().find(t=>t.getAttribute('aria-label')!=='recovery.c');
+   if(!other)throw Error('No non-recovery tab can be closed');
+   other.click();closeCurrent();
+  }
   await open('print(42)','recovery.py',true);$('language').value='plain';$('language').dispatchEvent(new Event('change'));view.dispatch({changes:{from:view.state.doc.length,insert:'\n# unsaved'}});
   $('basicMode').click();
   localStorage.setItem('ate-tabs-verification-restart',JSON.stringify({checks,projectId}));
   if(android)await Filesystem.writeFile({path:'ate-ipad-restart-state.json',directory:Directory.Data,encoding:Encoding.UTF8,data:JSON.stringify({checks,projectId})});
+  trace('writing restart request');
   await Filesystem.writeFile({path:'ate-ipad-restart-ready.json',directory:Directory.Data,encoding:Encoding.UTF8,data:'ready'});return;
   }
   }
  }catch(e){error=(e.message||String(e))+'\n'+(e.stack||'');const v=EditorView.findFromDOM(document.querySelector('.cm-editor'));if(v)error+='\nDocument: '+JSON.stringify(v.state.doc.toString())+'\nSelection: '+JSON.stringify(v.state.selection.toJSON())+'\nProject status: '+$('projectStatus').textContent;}
+ trace(passed?'writing passing result':'writing failing result');
  await Filesystem.writeFile({path:'ate-ipad-syntax-verification.json',directory:Directory.Data,encoding:Encoding.UTF8,data:JSON.stringify({marker,passed,checks,error},null,2)});
 })();

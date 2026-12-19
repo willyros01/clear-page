@@ -1,0 +1,142 @@
+name: Diagnose iOS 27 iPhone simulator before TestFlight
+on:
+  push:
+    branches: [ate-ios27-diagnostics]
+    paths: ['.github/workflows/ios27-diagnostics.yml', 'tests/ios-native.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ate-ios27-diagnostics
+  cancel-in-progress: true
+jobs:
+  iphone-isolation:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record runner and enforce iOS 27 SDK and runtime
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          X=$( (ls -d /Applications/Xcode_27.0*.app 2>/dev/null || true) | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
+          {
+            echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+            sw_vers
+            xcodebuild -version
+            xcodebuild -version | grep '^Xcode 27'
+            xcrun --sdk iphonesimulator --show-sdk-version | grep '^27\.'
+            xcrun simctl list runtimes
+            sysctl -n vm.loadavg
+          } | tee "$RUNNER_TEMP/ate-diagnostic-image.txt"
+          xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin); print(next(x["udid"] for runtime,devices in d["devices"].items() if runtime.rsplit(".",1)[-1].startswith("iOS-27-") for x in devices if x["name"].startswith("iPhone")))' > "$RUNNER_TEMP/ate-device.txt"
+          cat > "$RUNNER_TEMP/ate-bounded.sh" <<'SH'
+          set -euo pipefail
+          python3 - "$@" <<'PY'
+          import datetime, subprocess, sys, time
+          timeout = int(sys.argv[1]); argv = sys.argv[2:]; start = time.monotonic()
+          print(f"{datetime.datetime.now(datetime.timezone.utc).isoformat()} START {argv}", flush=True)
+          try:
+              result = subprocess.run(argv, timeout=timeout)
+              print(f"FINISH {time.monotonic()-start:.1f}s, exit {result.returncode}: {argv}", flush=True)
+              sys.exit(result.returncode)
+          except subprocess.TimeoutExpired:
+              print(f"TIMEOUT after {time.monotonic()-start:.1f}s: {argv}", flush=True)
+              sys.exit(124)
+          PY
+          SH
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Compile verification app while Simulator is off
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          ATE_IOS_VERIFICATION=1 npm run build
+          node scripts/prepare-ios.mjs
+          bash "$RUNNER_TEMP/ate-bounded.sh" 420 xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -jobs 2 CODE_SIGNING_ALLOWED=NO build | tee "$RUNNER_TEMP/ate-diagnostic-build.txt"
+      - name: Control — boot iPhone before ATE is installed
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(cat "$RUNNER_TEMP/ate-device.txt")
+          sysctl -n vm.loadavg
+          bash "$RUNNER_TEMP/ate-bounded.sh" 180 xcrun simctl bootstatus "$device" -b | tee "$RUNNER_TEMP/ate-diagnostic-boot.txt"
+          sysctl -n vm.loadavg | tee -a "$RUNNER_TEMP/ate-diagnostic-boot.txt"
+      - name: Control — launch Apple Settings before ATE is installed
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(cat "$RUNNER_TEMP/ate-device.txt")
+          {
+            bash "$RUNNER_TEMP/ate-bounded.sh" 50 xcrun simctl launch "$device" com.apple.Preferences
+            bash "$RUNNER_TEMP/ate-bounded.sh" 30 xcrun simctl terminate "$device" com.apple.Preferences
+            sysctl -n vm.loadavg
+          } | tee "$RUNNER_TEMP/ate-diagnostic-control.txt"
+      - name: Control — measure Xcode device enumeration without ATE
+        timeout-minutes: 2
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash "$RUNNER_TEMP/ate-bounded.sh" 65 xcrun xcdevice list --timeout 45 > "$RUNNER_TEMP/ate-diagnostic-devices.txt" 2>&1 || { cat "$RUNNER_TEMP/ate-diagnostic-devices.txt"; exit 1; }
+          grep -E 'START|FINISH' "$RUNNER_TEMP/ate-diagnostic-devices.txt"
+      - name: Install and launch ATE after the control
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(cat "$RUNNER_TEMP/ate-device.txt")
+          {
+            bash "$RUNNER_TEMP/ate-bounded.sh" 110 xcrun simctl install "$device" "$RUNNER_TEMP/DerivedData/Build/Products/Debug-iphonesimulator/App.app"
+            bash "$RUNNER_TEMP/ate-bounded.sh" 65 xcrun simctl launch "$device" io.github.willyros01.clearpage
+          } | tee "$RUNNER_TEMP/ate-diagnostic-launch.txt"
+          bash "$RUNNER_TEMP/ate-bounded.sh" 40 xcrun simctl get_app_container "$device" io.github.willyros01.clearpage data | tee -a "$RUNNER_TEMP/ate-diagnostic-launch.txt" | grep '^/' > "$RUNNER_TEMP/ate-data-container.txt"
+      - name: Run ATE native checks and record named checkpoints
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          device=$(cat "$RUNNER_TEMP/ate-device.txt")
+          root=$(cat "$RUNNER_TEMP/ate-data-container.txt")
+          trace="$root/Documents/ate-native-progress.log"
+          report="$root/Documents/ate-ipad-syntax-verification.json"
+          restart="$root/Documents/ate-ipad-restart-ready.json"
+          deadline=$((SECONDS+360))
+          count=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if [ -f "$trace" ]; then
+              current=$(wc -l < "$trace" | tr -d ' ')
+              if [ "$current" -gt "$count" ]; then
+                sed -n "$((count+1)),${current}p" "$trace"; count=$current
+                cp "$trace" "$RUNNER_TEMP/ate-diagnostic-app-progress.log"
+              fi
+            fi
+            if [ -s "$report" ]; then
+              cp "$report" "$RUNNER_TEMP/ate-diagnostic-native-result.json"
+              node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1])); console.log(JSON.stringify({passed:r.passed,count:r.checks.length,error:r.error,tail:r.checks.slice(-8)},null,2)); if(!r.passed)process.exit(1)' "$report"
+              exit 0
+            fi
+            if [ -f "$restart" ]; then
+              rm "$restart"
+              bash "$RUNNER_TEMP/ate-bounded.sh" 35 xcrun simctl terminate "$device" io.github.willyros01.clearpage
+              bash "$RUNNER_TEMP/ate-bounded.sh" 45 xcrun simctl launch "$device" io.github.willyros01.clearpage
+            fi
+            sleep 2
+          done
+          echo 'ATE did not write the native result within six minutes. Check the last named checkpoint above.'
+          exit 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        timeout-minutes: 2
+        with:
+          name: ate-ios27-iphone-isolation
+          path: ${{ runner.temp }}/ate-diagnostic-*
