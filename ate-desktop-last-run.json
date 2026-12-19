@@ -1,12 +1,10 @@
 {
   "app": "ATE",
-  "workflow": "ATE Apple and Desktop",
+  "workflow": "ATE Windows website release",
   "branch": "desktop",
+  "run_id": 50541308148,
+  "source_sha": "2805eaa1db6ba150353013715328d1b8d2d5458c",
   "version": "0.8.10",
-  "run_id": 50507078266,
-  "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
-  "web_artifact_id": 17317558493,
-  "windows_artifact_id": 17318305027,
-  "mac_artifact_id": 17317582641,
-  "created_at": "2026-12-19T16:04:12.069Z"
+  "windows_artifact_id": 17330903826,
+  "mac_artifact_id": null
 }
