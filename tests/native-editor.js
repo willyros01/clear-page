@@ -94,7 +94,7 @@
   assert($('cChecker').value==='basic','Desktop defaults to the built-in C parser');
   assert($('getCompiler').hidden,'Basic checks do not offer a compiler download');
   // Real bundled worker, lint UI and local compiler, inside the native webview.
-  const until=async predicate=>{for(let i=0;i<120&&!predicate();i++)await wait(100);assert(predicate(),'Native syntax result arrived')};
+  const until=async (predicate,message='Native syntax result arrived')=>{for(let i=0;i<120&&!predicate();i++)await wait(100);assert(predicate(),message)};
   await open('const = 1;');
   $('checkSyntax').click();
   await until(()=>$('syntaxIssues').children.length>0);
@@ -130,7 +130,7 @@
   await until(()=>$('syntaxSummary').textContent.includes('no syntax errors'));
   assert($('syntaxDetails').textContent.includes('Headers, macros, types and C-standard conformance are not checked'),'Basic mode discloses header limitations');
   $('closeSyntax').click();
-  const source='int twice(int n){\nreturn n+n;\n}';
+  const source='int twice(int n){\nif(n>0){return n+n;}\nreturn 0;\n}';
   await open(source.replace('n+n;','n+n'),'invalid.cpp');
   assert($('language').value==='cpp','Native C++ file detection');
   $('checkSyntax').click();
@@ -144,7 +144,7 @@
   $('closeSyntax').click();
   $('menuButton').click();
   $('formatCpp').click();
-  await until(()=>text()==='int twice(int n) {\n    return n + n;\n}','Native C++ formatter applies four-space indentation');
+  await until(()=>text()==='int twice(int n) {\n    if (n > 0) {\n        return n + n;\n    }\n    return 0;\n}','Native C++ formatter applies four-space indentation');
   assert(await nativeCRequests()===0,'Basic C checks do not invoke a native compiler');
   const sandboxed=await window.__TAURI_INTERNALS__.invoke('app_sandboxed');
   if(sandboxed){
