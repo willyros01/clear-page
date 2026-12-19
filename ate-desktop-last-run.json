@@ -2,11 +2,11 @@
   "app": "ATE",
   "workflow": "ATE Apple and Desktop",
   "branch": "desktop",
-  "version": "0.8.9",
-  "run_id": 46249261200,
-  "source_sha": "dcd4c522b81f02c33b634458332efbc012f5a789",
-  "web_artifact_id": 15305651015,
-  "windows_artifact_id": 15304869216,
-  "mac_artifact_id": 15304719767,
-  "created_at": "2026-11-29T09:59:37.533Z"
+  "version": "0.8.10",
+  "run_id": 50507078266,
+  "source_sha": "aef00e609fa69272e376a14a38da0f739c6d9280",
+  "web_artifact_id": 17317558493,
+  "windows_artifact_id": 17318305027,
+  "mac_artifact_id": 17317582641,
+  "created_at": "2026-12-19T16:04:12.069Z"
 }
