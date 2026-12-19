@@ -1,6 +1,6 @@
 # Another Text Editor (ATE)
 
-ATE **0.8.9 (32)** is a full-screen plain-text and code editor. The shared editor supports grouped tabs, local projects, optional GitHub access, offline syntax checks, HTML/Markdown Preview and Vim key bindings. Document text defaults to **27 pt / 36 px**, adjustable from 10 to 54 pt. Menu and Projects controls use 12 pt text with headings up to 14 pt.
+ATE **0.8.10 (34)** is a full-screen plain-text and code editor. The shared editor supports grouped tabs, local projects, optional GitHub access, offline syntax checks, HTML/Markdown Preview and Vim key bindings. Document text defaults to **27 pt / 36 px**, adjustable from 10 to 54 pt. Menu and Projects controls use 12 pt text with headings up to 14 pt.
 
 [Web app](https://www.cuberoot-systems.com/ate/app/) · [Downloads](https://www.cuberoot-systems.com/ate/) · [Quick Start](https://www.cuberoot-systems.com/ate/quick-start/) · [Full User Guide](https://www.cuberoot-systems.com/ate/guide/)
 

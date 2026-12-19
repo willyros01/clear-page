@@ -199,6 +199,21 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   await open("#!/usr/bin/env bash\npython3 <<'PY'\ndef hello():\n    print('hello')\nPY\n",'embedded.sh');
   assert($('language').value==='shell','Shell header and extension override embedded Python');await check();assert($('syntaxIssues').children.length===0,'Embedded Python is not checked as Python in a shell script');$('closeSyntax').click();
   await open('#!/bin/zsh\nprint hello\n','dialect.zsh');$('checkSyntax').click();await until(()=>$('syntaxSummary').textContent.includes('unavailable'),'Unsupported shell dialect is not falsely certified');assert($('syntaxDetails').textContent.includes('dialect'),'Shell checker explains dialect limit');$('closeSyntax').click();
+  const source='int twice(int n){\nreturn n+n;\n}';
+  await open(source.replace('n+n;','n+n'),'invalid.cpp');
+  assert($('language').value==='cpp','Native C++ file detection');
+  $('checkSyntax').click();
+  await until(()=>$('syntaxIssues').children.length>0,'Native C++ checker reports an error');
+  assert($('syntaxDetails').textContent.includes('Basic C++ syntax check'),'Native C++ grammar is bundled');
+  $('closeSyntax').click();
+
+  await open(source,'valid.cc');
+  $('checkSyntax').click();
+  await until(()=>$('syntaxSummary').textContent.includes('C++: no syntax errors'),'Native C++ accepts valid code');
+  $('closeSyntax').click();
+  $('menuButton').click();
+  $('formatCpp').click();
+  await until(()=>text()==='int twice(int n) {\n    return n + n;\n}','Native C++ formatter applies four-space indentation');
   // 0.8.8: new offline checkers in the packaged worker, colour-only languages, and sandboxed Preview in the native WebView.
   for(const [name,lang,value,expect] of [['Bad.java','java','class A {\n  void f() {\n    int x = 1\n  }\n}\n',/Line 3, column 14/],['bad.xml','xml','<a>\n<b></c>\n</a>\n',/Line 2/],['bad.toml','toml','[a]\nx = 1\n[a]\n',/Line 3/],['bad.ini','ini','[s]\n[broken\n',/Line 2/]]){
    await open(value,name);assert($('language').value===lang,name+' detected as '+lang);await check();

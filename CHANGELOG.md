@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.10 (34)
 
 - Added offline C++ structural checks and whole-document formatting with four-space indentation and Undo. C retains its existing checker and existing `.c`/`.h` defaults.
 
