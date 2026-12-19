@@ -1,6 +1,6 @@
 import {build} from 'esbuild';
 import {vimFixes} from './build/vim-fixes.mjs';
-import {mkdir,copyFile,readFile} from 'node:fs/promises';
+import {mkdir,copyFile,readFile,appendFile} from 'node:fs/promises';
 const release=JSON.parse(await readFile('release.json','utf8'));
 for(const file of ['package.json','src-tauri/tauri.conf.json'])if(JSON.parse(await readFile(file,'utf8')).version!==release.version)throw Error('Release version mismatch: '+file);
 if(process.env.ATE_BUILD_NUMBER&&Number(process.env.ATE_BUILD_NUMBER)!==release.build)throw Error('Release build number mismatch');
@@ -12,7 +12,21 @@ await build({entryPoints:['src/java-check.js'],bundle:true,minify:true,format:'i
 await copyFile('node_modules/web-tree-sitter/web-tree-sitter.wasm','dist/web-tree-sitter.wasm');
 await copyFile('node_modules/tree-sitter-c/tree-sitter-c.wasm','dist/tree-sitter-c.wasm');
 await copyFile('node_modules/tree-sitter-bash/tree-sitter-bash.wasm','dist/tree-sitter-bash.wasm');
+await copyFile('node_modules/tree-sitter-cpp/tree-sitter-cpp.wasm','dist/tree-sitter-cpp.wasm');
+await copyFile('node_modules/@wasm-fmt/clang-format/clang-format.wasm','dist/clang-format.wasm');
 await copyFile('node_modules/@astral-sh/ruff-wasm-web/ruff_wasm_bg.wasm','dist/ruff_wasm_bg.wasm');
 await copyFile('index.html','dist/index.html');
 
 await copyFile('THIRD-PARTY-NOTICES.txt','dist/THIRD-PARTY-NOTICES.txt');
+
+// Keep the redistributed formatter, LLVM, WASI and grammar licenses with the app.
+for(const file of [
+ 'tree-sitter-cpp/LICENSE',
+ '@wasm-fmt/clang-format/LICENSE',
+ '@wasm-fmt/clang-format/LICENSE-Bridge.txt',
+ '@wasm-fmt/clang-format/LICENSE-LLVM.txt',
+ '@wasm-fmt/clang-format/LICENSE-WASI.txt'
+]){
+ const license=await readFile('node_modules/'+file,'utf8');
+ await appendFile('dist/THIRD-PARTY-NOTICES.txt','\n\n===== '+file+' =====\n'+license);
+}

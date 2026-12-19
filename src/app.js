@@ -114,7 +114,7 @@ const previewUi=setupPreview({document,$,editor,getLanguage:()=>$('language').va
 $('helpButton').onclick=()=>{$('menu').close();$('help').showModal();$('help').scrollTop=0};
 $('closeHelp').onclick=()=>{$('help').close();editor.focus()};
 editor.commands(save,()=>{$('exit').click()},async()=>{if(ios){closingTabId=workspace.current.id;if(await save()&&!workspace.current.dirty)await closeEditor(true)}else{requestExit();await $('saveExit').onclick()}});
-syntax=setupSyntax({editor,getDocument:()=>({text:editor.value,language:$('language').value,name:$('name').value}),nativeCheck:checkC,chooseCompiler:chooseCCompiler,chooseProject:chooseCProject,compilerSetupInfo,installCCompiler,cancelCompilerSetup,desktop,isSandboxed:desktop?appSandboxed:null,isEnabled:()=>advanced,keepIdleWorker:Capacitor.getPlatform()==='android'});
+syntax=setupSyntax({editor,notice,getDocument:()=>({text:editor.value,language:$('language').value,name:$('name').value}),nativeCheck:checkC,chooseCompiler:chooseCCompiler,chooseProject:chooseCProject,compilerSetupInfo,installCCompiler,cancelCompilerSetup,desktop,isSandboxed:desktop?appSandboxed:null,isEnabled:()=>advanced,keepIdleWorker:Capacitor.getPlatform()==='android'});
 
 
 function requestClose(id){

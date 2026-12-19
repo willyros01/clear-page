@@ -47,7 +47,7 @@ test('14 new languages are listed, coloured, detected by extension, and the colo
  const ext={'A.java':'java','a.cpp':'cpp','a.hpp':'cpp','a.cs':'csharp','a.go':'go','a.rs':'rust','a.php':'php','a.rb':'ruby','a.swift':'swift','a.kt':'kotlin','pom.xml':'xml','Cargo.toml':'toml','a.ini':'ini','a.ps1':'powershell','a.lua':'lua','main.c':'c','x.h':'c','nginx.conf':'plain'};
  for(const [n,l] of Object.entries(ext))assert.equal(languageForName(n),l,n);
  assert.equal(languageForDocument('Contact.java.txt','class A {}'),'java');
- for(const id of ['cpp','csharp','go','rust','php','ruby','swift','kotlin','powershell','lua'])assert.equal(checkSyntax({language:id,text:'x'}).status,'unavailable',id);
+ for(const id of ['csharp','go','rust','php','ruby','swift','kotlin','powershell','lua'])assert.equal(checkSyntax({language:id,text:'x'}).status,'unavailable',id);
 });
 
 test('content detection: XML declaration and Java packages; C programs stay C',()=>{

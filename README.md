@@ -23,3 +23,9 @@ Use Node.js 22 or newer. Run `npm ci`, `npm test`, `npm run build`, `npx playwri
 Cuberoot provides the web editor and Android, Mac, Windows and Linux downloads. Apple TestFlight access is invitation-based. See [CHANGELOG.md](CHANGELOG.md) for version changes and [ROADMAP.md](ROADMAP.md) for the development record.
 
 ATE remains proprietary. Dependency licenses are included in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). Regenerate them with `node scripts/third-party-notices.mjs` after dependency changes. Platform setup: [iOS](IOS-SETUP.md), [desktop](DESKTOP-SETUP.md), [Android](ANDROID-SETUP.md) and [C checking](C-CHECKING.md).
+
+## Offline C++ tools
+
+In Advanced mode, open a C++ file or select C++ in the Language menu. **Check syntax** reports structural issues and lets you jump to the affected line. **Format C++** reformats the whole document using four-space indentation and preserves include order. One Undo restores the original text. Save explicitly to write the formatted file.
+
+ATE recognizes `.cpp`, `.cc`, `.cxx`, `.hpp`, `.hh`, `.hxx`, `.ipp`, `.tpp`, `.inl`, `.ixx` and `.cppm`. The `.c` and `.h` extensions still open as C, including uppercase variants. Select C++ manually for a C++ header named `.h`. Both tools are bundled and work offline on documents of up to 512K characters. The syntax checker does not resolve headers, expand macros, check types or validate a specific C++ standard. Some constructs, including C++20 module declarations, may be flagged by the parser. Formatting uses a built-in LLVM style and does not read project `.clang-format` files.
