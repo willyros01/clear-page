@@ -43,9 +43,7 @@ jobs:
           path: editor-evidence/*
   simulator:
     # Runs at the same time as the regression checks; TestFlight still needs both to pass.
-    # Run the full simulator suite on the stable iOS 26 image.
-    # The distribution archive still uses Xcode 27 in the separate TestFlight job.
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 100
     strategy:
       fail-fast: false
@@ -53,22 +51,24 @@ jobs:
         device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
-      - name: Confirm Xcode and available simulator runtimes
+      - name: Use Xcode 27.0 (iOS 27 SDK)
         run: |
+          X=$(ls -d /Applications/Xcode_27.0*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
-          xcrun simctl list runtimes
+          xcodebuild -version | grep -q '^Xcode 27' || { echo 'Xcode 27 is required for new Apple builds.'; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Boot simulator
+      - name: Select iOS 27 simulator
         env:
           DEVICE_KIND: ${{ matrix.device }}
         run: |
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys,os;d=json.load(sys.stdin);print(next(x["udid"] for a in d["devices"].values() for x in a if os.environ["DEVICE_KIND"] in x["name"]))')
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys,os;d=json.load(sys.stdin);print(next(x["udid"] for runtime,a in d["devices"].items() if runtime.rsplit(".",1)[-1].startswith("iOS-27-") for x in a if os.environ["DEVICE_KIND"] in x["name"]))')
           echo "$DEVICE" > "$RUNNER_TEMP/ipad-device.txt"
           echo "Selected $DEVICE_KIND simulator: $DEVICE"
-          xcrun simctl boot "$DEVICE"
       - run: npm ci
       - run: ATE_IOS_VERIFICATION=1 npm run build
       - run: node scripts/prepare-ios.mjs
@@ -76,7 +76,7 @@ jobs:
         timeout-minutes: 20
         run: |
           set -o pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/ipad-build.log"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/DerivedData" -jobs 2 CODE_SIGNING_ALLOWED=NO build 2>&1 | tee "$RUNNER_TEMP/ipad-build.log"
       - name: Run native parser, editor, tabs and process-recovery checks
         timeout-minutes: 18
         run: |
