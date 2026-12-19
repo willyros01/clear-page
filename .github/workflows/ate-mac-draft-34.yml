@@ -1,0 +1,56 @@
+name: Attach verified ATE 0.8.10 Mac build to its App Store draft
+on:
+  push:
+    branches: [ate-store-0810]
+    paths: [.github/workflows/ate-mac-draft-34.yml]
+permissions:
+  contents: read
+concurrency:
+  group: ate-store-text-preparation
+  cancel-in-progress: false
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Attach build 34 and read back the Mac draft
+        run: |
+          node --input-type=module <<'JS'
+          import crypto from 'node:crypto';
+          const app='6833284199', buildId='0062577e-38ee-41dd-8338-6236711170b5';
+          const version='0.8.10', buildNumber='34';
+          const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url');
+          function token(){
+            const now=Math.floor(Date.now()/1000);
+            const input=encode({alg:'ES256',kid:process.env.ASC_KEY_ID.trim(),typ:'JWT'})+'.'+encode({iss:process.env.ASC_ISSUER_ID.trim(),iat:now,exp:now+300,aud:'appstoreconnect-v1'});
+            return input+'.'+crypto.sign('sha256',Buffer.from(input),{key:process.env.ASC_KEY_P8.trim(),dsaEncoding:'ieee-p1363'}).toString('base64url');
+          }
+          async function asc(path,method='GET',body){
+            const r=await fetch('https://api.appstoreconnect.apple.com/v1/'+path,{method,headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:body&&JSON.stringify(body),signal:AbortSignal.timeout(30000)});
+            const data=r.status===204?{}:await r.json();
+            if(!r.ok)throw Error(`${method} ${path.split('?')[0]} HTTP ${r.status}: ${(data.errors||[]).map(e=>e.code+': '+e.detail).join('; ')}`);
+            return data;
+          }
+          const identity=(await asc(`apps/${app}`)).data;
+          if(identity.attributes.bundleId!=='io.github.willyros01.clearpage')throw Error('Unexpected App Store app');
+          const result=await asc(`builds/${buildId}?include=preReleaseVersion`);
+          const binary=result.data;
+          const pre=result.included?.find(x=>x.id===binary.relationships.preReleaseVersion.data.id);
+          if(pre?.attributes.platform!=='MAC_OS'||pre.attributes.version!==version||binary.attributes.version!==buildNumber||binary.attributes.processingState!=='VALID'||binary.attributes.expired)throw Error('Exact Mac build is not available');
+          const drafts=(await asc(`apps/${app}/appStoreVersions?filter[platform]=MAC_OS&limit=200`)).data.filter(x=>x.attributes.platform==='MAC_OS'&&x.attributes.appStoreState==='PREPARE_FOR_SUBMISSION');
+          if(drafts.length!==1)throw Error('Expected one editable Mac App Store draft');
+          const draft=drafts[0];
+          if(!['0.8.8','0.8.9',version].includes(draft.attributes.versionString))throw Error('Unexpected existing Mac draft version: '+draft.attributes.versionString);
+          if(draft.attributes.versionString!==version)await asc(`appStoreVersions/${draft.id}`,'PATCH',{data:{type:'appStoreVersions',id:draft.id,attributes:{versionString:version}}});
+          await asc(`appStoreVersions/${draft.id}/relationships/build`,'PATCH',{data:{type:'builds',id:buildId}});
+          const saved=(await asc(`appStoreVersions/${draft.id}?include=build`)).data;
+          if(saved.attributes.versionString!==version||saved.attributes.appStoreState!=='PREPARE_FOR_SUBMISSION'||saved.relationships.build.data.id!==buildId)throw Error('Mac version or build linkage did not persist');
+          console.log(`PASS: Mac draft ${version} (${buildNumber}) is attached in App Store Connect. State: ${saved.attributes.appStoreState}.`);
+          JS
