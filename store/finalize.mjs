@@ -7,7 +7,7 @@ const expected=L.buildIds||{};if(!expected.IOS||!expected.MAC_OS)throw Error('li
 const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 function jwt(){const n=Math.floor(Date.now()/1000),s=enc({alg:'ES256',kid:process.env.ASC_KEY_ID.trim(),typ:'JWT'})+'.'+enc({iss:process.env.ASC_ISSUER_ID.trim(),iat:n,exp:n+600,aud:'appstoreconnect-v1'});return s+'.'+crypto.sign('sha256',Buffer.from(s),{key:process.env.ASC_KEY_P8.trim(),dsaEncoding:'ieee-p1363'}).toString('base64url')}
 async function api(path,method='GET',body){
- if(method!=='GET'&&!(/^(builds\/[^/?]+|accessibilityDeclarations(?:\/[^/?]+)?|territoryAvailabilities\/[^/?]+)$/.test(path)||path==='v2/appAvailabilities'))throw Error('Mutation outside preparation scope');
+ if(method!=='GET')throw Error('Draft readback must be read-only');
  const url=path.startsWith('https://api.appstoreconnect.apple.com/')?path:'https://api.appstoreconnect.apple.com/'+(path.startsWith('v2/')?'':'v1/')+path;
  const r=await fetch(url,{method,headers:{Authorization:'Bearer '+jwt(),'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(30000)});
  const j=r.status===204?{}:await r.json();if(!r.ok){const e=Error('Apple '+method+' '+path.split('?')[0]+' HTTP '+r.status+' '+(j.errors||[]).map(x=>x.code+': '+x.detail).join('; '));e.status=r.status;throw e}return j;
@@ -22,8 +22,8 @@ for(const platform of ['IOS','MAC_OS'])await step(platform+' attached build, aut
  if(v.attributes.releaseType!=='AFTER_APPROVAL')throw Error('Automatic release was not saved');
  const build=(await api('appStoreVersions/'+v.id+'/build')).data;
  if(build.id!==expected[platform]||build.attributes.processingState!=='VALID'||build.attributes.version!==L.buildNumber||build.attributes.expired)throw Error('Exact processed build mismatch');
- if(build.attributes.usesNonExemptEncryption!==false)await api('builds/'+build.id,'PATCH',{data:{type:'builds',id:build.id,attributes:{usesNonExemptEncryption:false}}});
- const checked=(await api('builds/'+build.id)).data;if(checked.attributes.usesNonExemptEncryption!==false)throw Error('Encryption exemption did not persist');
+ if(build.attributes.usesNonExemptEncryption!==false)throw Error('Export compliance status must be verified in App Store Connect');
+
  const loc=(await list('appStoreVersions/'+v.id+'/appStoreVersionLocalizations?limit=200')).find(x=>x.attributes.locale===L.locale);if(!loc)throw Error('English-Canada listing missing');
  for(const k of ['description','keywords','promotionalText','supportUrl','marketingUrl'])if(loc.attributes[k]!==L[k])throw Error('Listing readback mismatch: '+k);
  const review=(await api('appStoreVersions/'+v.id+'/appStoreReviewDetail')).data.attributes;
@@ -45,19 +45,6 @@ await step('App information, policy and age-rating readback',async()=>{
  if(loc?.attributes.privacyPolicyUrl!==L.privacyPolicyUrl||loc.attributes.subtitle!==L.subtitle)throw Error('App policy/subtitle mismatch');
  const age=(infos.included||[]).find(x=>x.type==='ageRatingDeclarations');if(!age)throw Error('Age questionnaire missing');
  return {locale:L.locale,subtitle:loc.attributes.subtitle,privacyPolicyUrl:loc.attributes.privacyPolicyUrl,ageQuestionnairePresent:true,ageAnswers:age.attributes};
-});
-await step('Country availability following The Scorecard reference',async()=>{
- const ref=(await api('apps?filter[bundleId]=io.github.willyros01.scorecard')).data[0];if(!ref)throw Error('Reference app unavailable');
- const reference=(await api('apps/'+ref.id+'/appAvailabilityV2')).data;
- const source=await list('v2/appAvailabilities/'+reference.id+'/territoryAvailabilities?include=territory&limit=200');
- const desired=source.filter(x=>x.attributes.available).map(x=>x.relationships.territory.data.id).sort();if(!desired.length)throw Error('Reference has no selected territories');
- let current;try{current=(await api('apps/'+appId+'/appAvailabilityV2')).data}catch(e){if(e.status!==404)throw e}
- if(!current){const included=desired.map((id,i)=>({type:'territoryAvailabilities',id:'${territory'+i+'}',attributes:{available:true,preOrderEnabled:false},relationships:{territory:{data:{type:'territories',id}}}}));current=(await api('v2/appAvailabilities','POST',{data:{type:'appAvailabilities',attributes:{availableInNewTerritories:reference.attributes.availableInNewTerritories},relationships:{app:{data:{type:'apps',id:appId}},territoryAvailabilities:{data:included.map(({type,id})=>({type,id}))}}},included})).data}
- const before=await list('v2/appAvailabilities/'+current.id+'/territoryAvailabilities?include=territory&limit=200');
- for(const row of before){const wanted=desired.includes(row.relationships.territory.data.id);if(row.attributes.available!==wanted||row.attributes.preOrderEnabled)await api('territoryAvailabilities/'+row.id,'PATCH',{data:{type:'territoryAvailabilities',id:row.id,attributes:{available:wanted,preOrderEnabled:false,releaseDate:null}}})}
- const after=await list('v2/appAvailabilities/'+current.id+'/territoryAvailabilities?include=territory&limit=200'),selected=after.filter(x=>x.attributes.available).map(x=>x.relationships.territory.data.id).sort();
- if(JSON.stringify(selected)!==JSON.stringify(desired))throw Error('Territory selection differs from reference');
- return {referenceAppId:ref.id,selectedCount:selected.length,territories:selected,availableInNewTerritories:current.attributes.availableInNewTerritories,restrictions:after.filter(x=>x.attributes.available&&!['AVAILABLE','AVAILABLE_FOR_SALE_UNRELEASED_APP','PROCESSING_TO_AVAILABLE'].includes(x.attributes.contentStatuses?.[0])).map(x=>({territory:x.relationships.territory.data.id,status:x.attributes.contentStatuses})).filter(x=>x.status?.length)};
 });
 await step('Accessibility declarations audit',async()=>{
  const rows=await list('apps/'+appId+'/accessibilityDeclarations?limit=200');
