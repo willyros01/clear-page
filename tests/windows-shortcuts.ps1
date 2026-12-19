@@ -50,5 +50,14 @@ foreach ($file in $links) {
   $stale.TargetPath = Join-Path $destination 'missing-old-ATE.exe'
   $stale.Save()
 }
+# The desktop fixture deliberately has a blank Target, rather than simply
+# pointing to a missing file. An MS-SHLLINK header followed by the terminal
+# block, with optional-data flags clear, represents this case.
+$blankLink = [byte[]]::new(80)
+[BitConverter]::GetBytes([uint32]76).CopyTo($blankLink, 0)
+([Guid]'00021401-0000-0000-C000-000000000046').ToByteArray().CopyTo($blankLink, 4)
+[BitConverter]::GetBytes([uint32]1).CopyTo($blankLink, 60)
+[IO.File]::WriteAllBytes($links[0], $blankLink)
+if ($shell.CreateShortcut($links[0]).TargetPath) { throw 'Expected the Desktop fixture to have a blank Target' }
 Install-ATE -Flags @('/S','/UPDATE')
-Test-Shortcuts 'Upgrade with stale link'
+Test-Shortcuts 'Upgrade with blank Desktop and stale Start menu links'
