@@ -34,7 +34,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Verify the exact tested source and prior browser job
         env:
           GH_TOKEN: ${{ github.token }}
@@ -66,8 +66,9 @@ jobs:
         run: |
           set -euo pipefail
           sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
-          xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 26\.5([.]|$)'
+          XCODE_VERSION=$(xcodebuild -version)
+          printf "%s\n" "$XCODE_VERSION"
+          grep -Eq '^Xcode 26\.5([.]|$)' <<< "$XCODE_VERSION"
           test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 26.5
           echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
       - uses: actions/setup-node@v4
@@ -257,8 +258,9 @@ jobs:
         run: |
           set -euo pipefail
           sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
-          xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 26\.5([.]|$)'
+          XCODE_VERSION=$(xcodebuild -version)
+          printf "%s\n" "$XCODE_VERSION"
+          grep -Eq '^Xcode 26\.5([.]|$)' <<< "$XCODE_VERSION"
           test "$(xcrun --sdk iphoneos --show-sdk-version)" = 26.5
       - uses: actions/setup-node@v4
         with:
