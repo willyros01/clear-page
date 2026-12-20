@@ -48,7 +48,11 @@ with open(os.environ['RELEASE_DIR']+'/ExportOptions.plist','wb') as f:plistlib.d
 PY
 codesign --force --sign - --options runtime --entitlements "$RELEASE_DIR/Entitlements.plist" "$APP"
 codesign --verify --deep --strict "$APP"
-if [ "$CHANNEL" = testflight ]; then node build/mac-platform.mjs; fi
+if [ "$CHANNEL" = testflight ]; then
+ # Check the actual embedded editor, not a separate dist copy.
+ python3 build/check-release-version.py mac "$APP"
+ node build/mac-platform.mjs
+fi
 if [ "$CHANNEL" = website ] && [ -n "${MAC_DEVELOPER_ID_SIGNING:-}" ]; then
  # This identity is a dedicated website signing certificate, kept only in the
  # repository secret. It is never logged, uploaded as an artifact or committed.
@@ -99,6 +103,7 @@ else
  SIGNED_APP="$RELEASE_DIR/export/ATE.app"
  test -d "$SIGNED_APP"
  codesign --verify --deep --strict "$SIGNED_APP"
+ python3 build/check-release-version.py mac "$SIGNED_APP"
  codesign -d --verbose=4 "$SIGNED_APP" 2> "$RELEASE_DIR/signature.txt"
  grep -q 'Authority=Developer ID Application:' "$RELEASE_DIR/signature.txt" || { cat "$RELEASE_DIR/signature.txt"; echo 'Developer ID authority verification failed'; exit 1; }
  grep -q "TeamIdentifier=$APPLE_TEAM_ID" "$RELEASE_DIR/signature.txt"
