@@ -1,7 +1,7 @@
-name: ATE iOS Tabs
+name: ATE iOS TestFlight (SDK 26 fallback)
 on:
   push:
-    branches: [ios-tabs]
+    branches: [ate-testflight-sdk26]
   workflow_dispatch:
     inputs:
       tests_only:
@@ -19,35 +19,42 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ate-ios-tabs-${{ github.ref }}
-  cancel-in-progress: true
+  group: ate-ios-sdk26-fallback
+  cancel-in-progress: false
 env:
   ATE_BUILD_NUMBER: "34"
 jobs:
   regression:
+    name: Verify existing unit and browser evidence for unchanged source
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run build
-      - run: sudo find /etc/apt/sources.list.d -iname '*microsoft*' -print -delete || true
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:browser
-      - run: node tests/browser/cpp-tools.mjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: ios-tabs-browser-evidence-attempt-${{ github.run_attempt }}
-          path: editor-evidence/*
+          fetch-depth: 2
+      - name: Verify the exact tested source and prior browser job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERIFIED_COMMIT: 63e9b34b21305be723d9a5299ea2ae530d17fc5b
+          VERIFIED_RUN: "50573405744"
+        run: |
+          set -euo pipefail
+          # The fallback changes only this workflow. Any source change requires fresh browser coverage.
+          git cat-file -e "$VERIFIED_COMMIT^{commit}"
+          test "$(git diff --name-only "$VERIFIED_COMMIT" "$GITHUB_SHA")" = .github/workflows/ios-tabs.yml
+          test "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN" --jq .head_sha)" = "$VERIFIED_COMMIT"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$VERIFIED_RUN/jobs" | jq -e '
+            any(.jobs[]; .name == "regression" and .conclusion == "success"
+              and any(.steps[]; .name == "Run npm test" and .conclusion == "success")
+              and any(.steps[]; .name == "Run npm run test:browser" and .conclusion == "success")
+              and any(.steps[]; .name == "Run node tests/browser/cpp-tools.mjs" and .conclusion == "success"))'
+          echo "Reused unit, browser and C/C++ results from run $VERIFIED_RUN: application sources are identical." >> "$GITHUB_STEP_SUMMARY"
   simulator:
     # Upload requires native C/C++ and clean-app smoke tests on both device families.
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: ${{ (inputs.extended_ui_suite || inputs.expect_bug) && 100 || 48 }}
     strategy:
       fail-fast: false
@@ -55,24 +62,24 @@ jobs:
         device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
-      - name: Require stable Xcode and iOS simulator SDK 27.2
+      - name: Require stable Xcode and iOS simulator SDK 26.5
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
           xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 27\.2([.]|$)'
-          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 27.2
+          xcodebuild -version | grep -Eq '^Xcode 26\.5([.]|$)'
+          test "$(xcrun --sdk iphonesimulator --show-sdk-version)" = 26.5
           echo "Runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: Select iOS 27.2 simulator
+      - name: Select iOS 26.5 simulator
         env:
           DEVICE_KIND: ${{ matrix.device }}
         run: |
-          case "$DEVICE_KIND" in iPhone) export DEVICE_MODEL="iPhone 18 Pro";; iPad) export DEVICE_MODEL="iPad Pro 13-inch (M5)";; *) exit 1;; esac
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys,os;d=json.load(sys.stdin);print(next(x["udid"] for runtime,a in d["devices"].items() if runtime == "com.apple.CoreSimulator.SimRuntime.iOS-27-2" for x in a if x["name"] == os.environ["DEVICE_MODEL"]))')
+          case "$DEVICE_KIND" in iPhone) export DEVICE_MODEL="iPhone 17 Pro";; iPad) export DEVICE_MODEL="iPad Pro 13-inch (M5)";; *) exit 1;; esac
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys,os;d=json.load(sys.stdin);print(next(x["udid"] for runtime,a in d["devices"].items() if runtime == "com.apple.CoreSimulator.SimRuntime.iOS-26-5" for x in a if x["name"] == os.environ["DEVICE_MODEL"]))')
           echo "$DEVICE" > "$RUNNER_TEMP/ipad-device.txt"
           echo "Selected $DEVICE_KIND simulator: $DEVICE"
       - run: npm ci
@@ -113,9 +120,10 @@ jobs:
           set -euo pipefail
           DEVICE=$(cat "$RUNNER_TEMP/ipad-device.txt")
           bounded() { python3 -c 'import subprocess,sys; subprocess.run(sys.argv[2:], check=True, timeout=float(sys.argv[1]))' "$@"; }
-          echo "Hosted image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+          echo "Hosted image: ${ImageOS:-unknown} ${ImageVersion:-unknown}" | tee "$RUNNER_TEMP/ate-ios-host.log"
+          sysctl -n vm.loadavg | tee -a "$RUNNER_TEMP/ate-ios-host.log"
           echo "Waiting for the selected simulator to finish booting"
-          python3 - "$DEVICE" <<'PYTHON'
+          python3 - "$DEVICE" <<'PYTHON' 2>&1 | tee "$RUNNER_TEMP/ate-ios-boot.log"
           import subprocess
           import sys
           device = sys.argv[1]
@@ -128,7 +136,11 @@ jobs:
               subprocess.run(boot, check=True, timeout=240)
           PYTHON
           echo "Installing the native regression app"
-          bounded 120 xcrun simctl install "$DEVICE" "$RUNNER_TEMP/VerificationData/Build/Products/Debug-iphonesimulator/App.app"
+          sysctl -n vm.loadavg | tee -a "$RUNNER_TEMP/ate-ios-host.log"
+          if ! bounded 180 xcrun simctl install "$DEVICE" "$RUNNER_TEMP/VerificationData/Build/Products/Debug-iphonesimulator/App.app" 2>&1 | tee "$RUNNER_TEMP/ate-ios-install.log"; then
+            bounded 15 xcrun simctl spawn "$DEVICE" log show --last 4m --style compact --predicate 'process == "installd" OR process == "appstored"' > "$RUNNER_TEMP/ate-ios-install-system.log" 2>&1 || true
+            exit 1
+          fi
           DATA=$(bounded 60 xcrun simctl get_app_container "$DEVICE" io.github.willyros01.clearpage data)
           REPORT="$DATA/Documents/ate-ipad-syntax-verification.json"
           READY="$DATA/Documents/ate-ipad-restart-ready.json"
@@ -217,7 +229,7 @@ jobs:
             ${{ runner.temp }}/ipad-build.log
             ${{ runner.temp }}/ios-production-test-build.log
             ${{ runner.temp }}/ipad-syntax.json
-            ${{ runner.temp }}/ate-ios-launch*.log
+            ${{ runner.temp }}/ate-ios-*.log
             ${{ runner.temp }}/production-smoke.log
             ${{ runner.temp }}/ATESmoke.xcresult
             ${{ runner.temp }}/ipad-syntax.png
@@ -232,7 +244,7 @@ jobs:
   testflight:
     needs: [regression, simulator]
     if: github.event_name == 'push' || (!inputs.tests_only && !inputs.expect_bug)
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
@@ -241,13 +253,13 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
     steps:
       - uses: actions/checkout@v4
-      - name: Require the same stable Xcode 27.2 and iOS 27.2 SDK
+      - name: Require the same stable Xcode 26.5 and iOS 26.5 SDK
         run: |
           set -euo pipefail
-          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          sudo xcode-select -s /Applications/Xcode_26.5.app/Contents/Developer
           xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 27\.2([.]|$)'
-          test "$(xcrun --sdk iphoneos --show-sdk-version)" = 27.2
+          xcodebuild -version | grep -Eq '^Xcode 26\.5([.]|$)'
+          test "$(xcrun --sdk iphoneos --show-sdk-version)" = 26.5
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -256,8 +268,13 @@ jobs:
       - run: npm run build
       - name: Require the latest tested iOS revision
         run: |
+          set -euo pipefail
           CURRENT=$(git ls-remote origin refs/heads/ios-tabs | cut -f1)
-          if [ "$CURRENT" != "$GITHUB_SHA" ]; then echo 'Newer iOS work exists; refusing a stale upload.'; exit 1; fi
+          FALLBACK=$(git ls-remote origin refs/heads/ate-testflight-sdk26 | cut -f1)
+          if [ "$CURRENT" != '63e9b34b21305be723d9a5299ea2ae530d17fc5b' ] || [ "$FALLBACK" != "$GITHUB_SHA" ]; then
+            echo 'Newer iOS work exists; refusing a stale upload.'
+            exit 1
+          fi
       - run: bash build/ios-release.sh
       - uses: actions/upload-artifact@v4
         if: always()
