@@ -164,6 +164,14 @@ async fn store_capture(label: String) -> Result<(), String> {
 }
 
 fn main() {
+    let context = tauri::generate_context!();
+    #[cfg(target_os = "macos")]
+    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("--print-bundled-editor-html")) {
+        let key = "index.html".into();
+        let html = context.assets().get(&key).expect("Editor HTML missing from Mac app");
+        std::io::stdout().lock().write_all(&html).expect("Could not write bundled editor HTML");
+        return;
+    }
     let builder = tauri::Builder::default()
         .manage(compiler_setup::SetupState::default())
         .manage(ExitAllowed(AtomicBool::new(false)))
@@ -197,7 +205,7 @@ fn main() {
             }
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("Could not start ATE");
     if let Some(compiler)=compiler_setup::installed(app.handle()) { *app.state::<c_check::CTools>().compiler.lock().unwrap()=Some(compiler); }
     app.run(|handle, event| {
