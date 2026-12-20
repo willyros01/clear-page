@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Generate visible version labels from the release metadata and block Apple uploads and Mac website releases if the packaged app disagrees.
+
 ## 0.8.10 (34)
 
 - Added offline C++ structural checks and whole-document formatting with four-space indentation and Undo. C retains its existing checker and existing `.c`/`.h` defaults.

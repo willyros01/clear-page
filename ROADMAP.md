@@ -2,6 +2,8 @@
 
 Work in small, reviewable steps. Keep one shared editor for all platforms.
 
+Apple release jobs check that the packaged editor header, Menu and Help agree with the app bundle and `release.json` before upload or publication.
+
 ## 0.8.10 (34) — C++
 
 C++ uses a bundled structural parser and clang-format in the shared editor worker. The Advanced menu exposes both actions without requiring a compiler or a network connection.

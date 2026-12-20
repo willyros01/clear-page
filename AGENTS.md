@@ -8,6 +8,7 @@
 - Never commit credentials, signing keys, user documents, or draft contents.
 - Test meaningful behavior before publishing. Do not claim native or device acceptance from browser tests.
 - Keep ROADMAP.md and CHANGELOG.md current.
+- Generate the visible version and build number from `release.json`. Apple release scripts must run `build/check-release-version.py` on the packaged app before upload or website publication. Build 34's native metadata said 34 while Menu and Help said 31; neither a successful archive nor browser screenshots alone verify this. Do not bypass the package check.
 
 ## Required App Design Guideline
 
