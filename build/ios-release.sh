@@ -41,6 +41,9 @@ swift resources/package-privacy.swift "$APP"
 codesign --force --sign - --preserve-metadata=identifier,entitlements,flags "$APP"
 codesign --verify --deep --strict "$APP"
 plutil -lint "$APP/PrivacyInfo.xcprivacy"
+# Verify the actual archived app before Xcode re-signs and uploads it.
+# ExportOptions keeps manageAppVersionAndBuildNumber disabled.
+python3 build/check-release-version.py ios "$APP"
 python3 - <<'PY'
 import os, plistlib, pathlib
 app=pathlib.Path(os.environ['RELEASE_DIR'])/'ClearPage.xcarchive/Products/Applications/App.app'
@@ -56,7 +59,7 @@ assert info['CFBundleIcons']['CFBundlePrimaryIcon']['CFBundleIconName']=='AppIco
 assert (app/'Assets.car').is_file()
 assert (app/'public/index.html').is_file()
 import hashlib
-for asset in ['app.js','syntax-worker.js','tree-sitter-c.wasm','tree-sitter-bash.wasm','tree-sitter-cpp.wasm','clang-format.wasm','web-tree-sitter.wasm','ruff_wasm_bg.wasm','THIRD-PARTY-NOTICES.txt']:
+for asset in ['index.html','app.js','syntax-worker.js','tree-sitter-c.wasm','tree-sitter-bash.wasm','tree-sitter-cpp.wasm','clang-format.wasm','web-tree-sitter.wasm','ruff_wasm_bg.wasm','THIRD-PARTY-NOTICES.txt']:
  actual=app/'public'/asset;expected=pathlib.Path('dist')/asset
  assert actual.is_file(), 'Missing bundled checker asset: '+asset
  assert hashlib.sha256(actual.read_bytes()).digest()==hashlib.sha256(expected.read_bytes()).digest(), 'Archive asset mismatch: '+asset

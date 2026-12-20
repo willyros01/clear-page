@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/cpp-editor-checks.yml'
       - 'build.mjs'
+      - 'build/check-release-version.py'
       - 'index.html'
       - 'package*.json'
       - 'src/**'
@@ -24,5 +25,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Reject mismatched packaged version labels
+        run: |
+          python3 -B -m unittest discover -s tests -p test_release_version.py
+          python3 build/check-release-version.py html dist/index.html
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/browser/cpp-tools.mjs
