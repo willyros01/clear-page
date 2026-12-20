@@ -269,7 +269,12 @@ import {Filesystem,Directory,Encoding} from '@capacitor/filesystem';
   await $('projectList').querySelector('[data-project-id="'+projectId+'"]').onclick();assert($('projectHeading').textContent==='Native verification','A closed project reopens from the saved-project list');
   plus('Project root').click();
   $('projectFileName').value='recovery.c';await $('newProjectFile').onclick();assert($('name').value==='recovery.c','Recovery project tab opened: '+$('projectStatus').textContent);view.dispatch({changes:{from:0,insert:'int main(void) { return 0; }'}});assert(await $('save').onclick(),'Recovery project file saved');
-  while(tabs().length>1){const other=tabs().find(t=>t.getAttribute('aria-label')!=='recovery.c');other.click();closeCurrent();}
+  for(let tries=0;tabs().length>1;tries++){
+   if(tries>=40)throw Error('Tab close loop made no progress before recovery');
+   const other=tabs().find(t=>t.getAttribute('aria-label')!=='recovery.c');
+   if(!other)throw Error('No non-recovery tab can be closed');
+   other.click();closeCurrent();
+  }
   await open('print(42)','recovery.py',true);$('language').value='plain';$('language').dispatchEvent(new Event('change'));view.dispatch({changes:{from:view.state.doc.length,insert:'\n# unsaved'}});
   $('basicMode').click();
   localStorage.setItem('ate-tabs-verification-restart',JSON.stringify({checks,projectId}));
